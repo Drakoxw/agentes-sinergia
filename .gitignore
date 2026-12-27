@@ -1,0 +1,11 @@
+.env
+logs/
+reports/
+node_modules/
+__pycache__/
+*.pyc
+redmine/.env
+redmine/panel-datos.json
+redmine/config-agentes.md
+/dist/
+/agentes/

@@ -1,0 +1,6 @@
+name: flujo-hu-figma
+trigger: "@flujo"
+level: null
+role: "flujo y Figma por HU"
+category: analysis
+tags: ["sinergia", "redmine", "hu", "figma", "flujo"]

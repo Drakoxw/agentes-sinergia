@@ -1,0 +1,54 @@
+{
+  "bd": {
+    "archivo": "redmine/bd.mjs",
+    "descripcion": "Herramienta SQL de solo lectura contra la base de desarrollo",
+    "comandos": ["configurar", "probar", "consulta <archivo.sql>"],
+    "codigos": {
+      "0": "consulta/probar OK",
+      "1": "error (archivo no existe, sin consultas, sesión no solo lectura)",
+      "3": "falta psql ni pg",
+      "4": "falta configurar (.env / DB_PASSWORD)",
+      "5": "no se pudo conectar",
+      "6": "consulta no permitida (mutación, tabla fuera de whitelist, producción)"
+    },
+    "reglas": [
+      "solo SELECT y WITH",
+      "prohíbe INSERT/UPDATE/DELETE/DROP/TRUNCATE/ALTER y comandos psql con barra invertida",
+      "solo prv_listas_* (+ esquema opcional) e information_schema / pg_catalog",
+      "validación todo-o-nada antes de conectar: si una consulta falla, no corre ninguna",
+      "nunca producción (guarda esProduccion)",
+      "credenciales centralizadas en redmine/.env"
+    ]
+  },
+  "redmine": {
+    "archivo": "redmine/redmine.mjs",
+    "descripcion": "CLI de Redmine: leer HU, crear tareas, registrar tiempos, revisar agile",
+    "comandos": ["yo", "mis-tareas", "tiempos-dia", "leer-hu", "crear-tareas", "registrar-tiempos", "revisar-agile", "actualizar-agile", "cambiar-estado"],
+    "codigos": {
+      "0": "OK",
+      "1": "error (fila con error o excepción global)"
+    },
+    "reglas": [
+      "API key solo en redmine/.env (nunca en el chat ni en el repo)",
+      "los agentes no hacen commit: tú revisas y subes el código",
+      "revisar-agile no acepta lista de IDs",
+      "usa solo datos de desarrollo; nunca datos reales de pacientes"
+    ]
+  },
+  "preparar": {
+    "archivos": ["redmine/preparar.sh", "redmine/preparar.ps1", "redmine/preparar.cmd"],
+    "descripcion": "Bootstrap: revisa/instala herramientas, verifica .env, npm install pg, build del SDK",
+    "codigos": {
+      "0": "todo listo",
+      "1": "error de uso (agente desconocido)",
+      "2": "falta algo (herramienta o configuración)"
+    },
+    "reglas": [
+      "instala node/git/psql/python/openpyxl/chrome/libreoffice/java vía winget/apt/dnf/pacman/brew",
+      "verifica clave de Redmine y conexión DB en .env",
+      "npm install pg en redmine/",
+      "ejecuta build.py (genera dist/ + zips)",
+      "con --evals ejecuta evals/eval.py"
+    ]
+  }
+}

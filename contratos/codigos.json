@@ -1,0 +1,9 @@
+{
+  "0": "OK — operación completada sin errores",
+  "1": "Error — fallo general (uso incorrecto, consulta con error, excepción global)",
+  "2": "Falta algo — preparar: herramienta o configuración ausente",
+  "3": "Falta herramienta SQL — bd: psql o pg no disponibles",
+  "4": "Falta configurar — bd: .env o conexión no configurada",
+  "5": "No conecta — bd: no se pudo conectar a la base de desarrollo",
+  "6": "Consulta no permitida — bd: mutación, tabla fuera de whitelist o destino de producción"
+}

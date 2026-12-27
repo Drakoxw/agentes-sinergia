@@ -1,0 +1,10 @@
+{
+  "id": "78796-exploracion3",
+  "descripcion": "Exploración POC 78796 parte 3 (ids 348/51145 y elementos 15206-15209 libres)",
+  "sql": "hu/78796-poc-exploracion3.sql",
+  "esperado": {
+    "exit": 0,
+    "debe_contener": ["solo lectura", "Base:"],
+    "no_debe_contener": ["ERROR:", "no permitidas"]
+  }
+}

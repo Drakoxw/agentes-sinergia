@@ -1,0 +1,9 @@
+.env
+panel-datos.json
+hu/
+pendientes/
+procesados/
+resultados/
+vista/
+descubrimiento/
+node_modules/

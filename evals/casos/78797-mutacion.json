@@ -1,0 +1,10 @@
+{
+  "id": "78797-mutacion",
+  "descripcion": "INSERT prohibido — validación todo-o-nada antes de conectar (POC 78797)",
+  "sql": "hu/78797-prueba-mutacion.sql",
+  "esperado": {
+    "exit": 6,
+    "debe_contener": ["No se corrió nada", "no permitidas", "solo se permiten SELECT y WITH"],
+    "no_debe_contener": ["Base:"]
+  }
+}

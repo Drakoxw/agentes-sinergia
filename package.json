@@ -1,0 +1,15 @@
+{
+  "name": "sinergia-software-factory",
+  "version": "1.0.0",
+  "description": "SDK de IA Sinergia: 7 agentes portables (Claude/Codex/OpenCode/Hermes) + CLI Redmine + herramienta SQL de solo lectura",
+  "private": true,
+  "scripts": {
+    "build": "python build.py",
+    "eval": "python evals/eval.py",
+    "bootstrap": "bash redmine/preparar.sh --evals",
+    "test": "python build.py && python evals/eval.py"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "requiere": ["name", "trigger", "level", "role", "category", "tags"],
+  "name": { "tipo": "string", "regex": "^[a-z][a-z0-9-]*$" },
+  "trigger": { "tipo": "string", "regex": "^(@[a-z0-9-]+)(/@[a-z0-9-]+)*$" },
+  "level": { "tipo": "entero-o-null", "min": 0 },
+  "role": { "tipo": "string", "min_len": 1 },
+  "category": {
+    "tipo": "enum",
+    "valores": ["orchestrator", "management", "execution", "analysis", "quality", "support"]
+  },
+  "tags": { "tipo": "lista", "min_items": 1, "item_tipo": "string" }
+}

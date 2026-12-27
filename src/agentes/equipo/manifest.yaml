@@ -1,0 +1,6 @@
+name: equipo
+trigger: "@dev/@qa/@uiux/@sec"
+level: 2
+role: "equipo de desarrollo (dev/qa/uiux/sec)"
+category: execution
+tags: ["sinergia", "redmine", "desarrollo", "qa", "seguridad"]

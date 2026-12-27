@@ -1,0 +1,10 @@
+{
+  "id": "78607-verificacion",
+  "descripcion": "Verificación de ids de listas y tablas POC 78607 (public/his, com_cie, fac_claim)",
+  "sql": "hu/78607-poc-verificacion.sql",
+  "esperado": {
+    "exit": 0,
+    "debe_contener": ["solo lectura", "Base:"],
+    "no_debe_contener": ["ERROR:", "no permitidas"]
+  }
+}

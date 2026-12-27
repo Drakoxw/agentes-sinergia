@@ -1,0 +1,6 @@
+name: auditor
+trigger: "@auditor"
+level: null
+role: "auditor de desarrollo"
+category: quality
+tags: ["sinergia", "auditor", "revision", "calidad"]

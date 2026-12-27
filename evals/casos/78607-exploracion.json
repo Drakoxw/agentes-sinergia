@@ -1,0 +1,10 @@
+{
+  "id": "78607-exploracion",
+  "descripcion": "Exploración de listas POC 78607 (billing dental claims)",
+  "sql": "hu/78607-poc-exploracion.sql",
+  "esperado": {
+    "exit": 0,
+    "debe_contener": ["solo lectura", "Base:"],
+    "no_debe_contener": ["ERROR:", "no permitidas"]
+  }
+}

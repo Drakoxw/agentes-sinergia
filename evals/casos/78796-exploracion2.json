@@ -1,0 +1,10 @@
+{
+  "id": "78796-exploracion2",
+  "descripcion": "Exploración POC 78796 parte 2 (elementos de listas 175/478 y valores esperados)",
+  "sql": "hu/78796-poc-exploracion2.sql",
+  "esperado": {
+    "exit": 0,
+    "debe_contener": ["solo lectura", "Base:"],
+    "no_debe_contener": ["ERROR:", "no permitidas"]
+  }
+}

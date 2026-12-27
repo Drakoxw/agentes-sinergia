@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel Redmine</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1d2430;--muted:#5d6878;--line:#e2e6ec;--brand:#0b2545;--brand-ink:#fff;
+--blue:#1d5fd1;--blue-bg:#e6efff;--amber:#9a5b00;--amber-bg:#fff2d6;--green:#1d7a3a;--green-bg:#e3f5e8;
+--red:#b42318;--red-bg:#fde8e7;--gray:#5d6878;--gray-bg:#eef1f5;--code:#f0f2f6;--focus:#1d5fd1}
+@media (prefers-color-scheme:dark){:root{--bg:#11151b;--card:#1a2029;--ink:#e6e9ee;--muted:#9aa5b4;--line:#2b3340;--brand:#9cc3ff;--brand-ink:#0b1626;
+--blue:#8fb6ff;--blue-bg:#1d2b45;--amber:#f2c56b;--amber-bg:#3a2e14;--green:#7fd39a;--green-bg:#17301f;--red:#ff9b92;--red-bg:#3d1c1a;--gray:#a7b1bf;--gray-bg:#252c37;--code:#222935;--focus:#8fb6ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top{max-width:1180px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.top h1{font-size:18px;margin:0;color:var(--brand)}
+.top .who{color:var(--muted);font-size:13px;flex:1}
+nav{max-width:1180px;margin:0 auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto}
+nav button{background:none;color:var(--muted);border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 14px;font-weight:600}
+nav button.on{color:var(--ink);border-bottom-color:var(--brand)}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+h2{font-size:16px;margin:24px 0 10px}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 14px;cursor:pointer;font-weight:600}
+button.pri{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+button.ok{background:var(--green);color:var(--card);border-color:var(--green)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.link{border:0;background:none;color:var(--blue);padding:2px 4px}
+input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card .lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.card .big{font-size:24px;font-weight:700;margin:2px 0}
+.card.today{border-color:var(--blue)}
+.card.wide{grid-column:span 2}
+.bar{height:8px;background:var(--gray-bg);border-radius:4px;overflow:hidden;display:flex;margin-top:6px}
+.bar i{display:block;height:100%}.bar .a{background:var(--gray)}.bar .b{background:var(--blue)}.bar .over{background:var(--red)}
+.sub{color:var(--muted);font-size:12px}
+.warn{color:var(--red);font-weight:600;font-size:12px}
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;background:var(--gray-bg);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.day td{background:var(--gray-bg);font-weight:600}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-nuevo{background:var(--blue-bg);color:var(--blue)}.b-ok{background:var(--green-bg);color:var(--green)}
+.b-dup{background:var(--gray-bg);color:var(--gray)}.b-err{background:var(--red-bg);color:var(--red)}.b-crear{background:var(--amber-bg);color:var(--amber)}
+.banner{border-radius:10px;padding:10px 14px;margin:12px 0;border:1px solid var(--line)}
+.banner.sim{background:var(--amber-bg);color:var(--amber)}.banner.ok{background:var(--green-bg);color:var(--green)}.banner.err{background:var(--red-bg);color:var(--red)}
+.editor td{padding:6px}
+.editor input,.editor select{width:100%}
+.editor .w-fecha{width:150px}.editor .w-horas{width:90px}.editor .w-act{width:150px}
+.hu{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.hu h3{margin:0;font-size:15px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;background:var(--gray-bg)}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+details summary{cursor:pointer;color:var(--muted);font-size:12px}
+pre{background:var(--code);border-radius:8px;padding:10px;font:12px Consolas,monospace;overflow-x:auto}
+#toast{position:fixed;right:16px;bottom:16px;max-width:420px;display:flex;flex-direction:column;gap:8px;z-index:20}
+#toast div{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:8px;padding:10px 12px;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+#toast div.e{border-left-color:var(--red)}
+.loading{color:var(--muted);padding:20px 0}
+.empty{color:var(--muted);padding:16px;text-align:center}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>Panel Redmine</h1>
+    <div class="who" id="who">Conectando…</div>
+    <button id="btnSalir" title="Detiene el servidor local">Cerrar panel</button>
+  </div>
+  <nav id="tabs">
+    <button data-tab="semana" class="on">Mi semana</button>
+    <button data-tab="registrar">Registrar tiempos</button>
+    <button data-tab="hus">Mis HU y tareas</button>
+    <button data-tab="ajustes">Ajustes</button>
+  </nav>
+</header>
+
+<main>
+  <!-- SEMANA -->
+  <section id="v-semana">
+    <div class="row">
+      <button id="wkPrev" aria-label="Semana anterior">◀</button>
+      <strong id="wkLabel"></strong>
+      <button id="wkNext" aria-label="Semana siguiente">▶</button>
+      <button id="wkHoy">Esta semana</button>
+      <span class="spacer"></span>
+      <button id="wkReload">Actualizar</button>
+    </div>
+    <div id="wkBody" class="loading">Cargando…</div>
+  </section>
+
+  <!-- REGISTRAR -->
+  <section id="v-registrar" class="hidden">
+    <p class="sub">Agrega una fila por actividad. Primero <b>Simular</b> para ver qué se enviará; después <b>Enviar a Redmine</b>.</p>
+    <div class="tbl">
+      <table class="editor">
+        <thead><tr><th>Fecha</th><th>Tarea</th><th class="num">Horas</th><th>Actividad</th><th>Comentario</th><th></th></tr></thead>
+        <tbody id="edRows"></tbody>
+      </table>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="edAdd">+ Agregar fila</button>
+      <span class="sub" id="edTotal"></span>
+      <span class="spacer"></span>
+      <button id="edSim" class="pri">Simular</button>
+      <button id="edSend" class="ok" disabled>Enviar a Redmine</button>
+    </div>
+    <div id="edResult"></div>
+  </section>
+
+  <!-- MIS HU -->
+  <section id="v-hus" class="hidden">
+    <div class="row">
+      <input id="huNew" type="number" placeholder="N° de la HU (ej. 78432)" style="width:220px">
+      <button id="huAdd" class="pri">Agregar HU</button>
+      <span class="spacer"></span>
+      <button id="huReload">Actualizar</button>
+    </div>
+    <p class="sub">Agrega las HU que te asignaron. En cada una puedes crear tu tarea (asignada a ti, con sprint) y registrar tiempo.</p>
+    <div id="huList" class="loading">Cargando…</div>
+  </section>
+
+  <!-- AJUSTES -->
+  <section id="v-ajustes" class="hidden">
+    <div class="card" style="max-width:560px">
+      <div class="form" style="border:0;margin:0;padding:0">
+        <label>Horas por día<input id="ajHoras" type="number" step="0.5" min="1"></label>
+        <label>Nombre por defecto de tus tareas<input id="ajNombre" type="text" placeholder="FRONTEND"></label>
+        <label>N° de tu tarea de reuniones del sprint<input id="ajReu" type="number" placeholder="ej. 78501"></label>
+      </div>
+      <div class="row" style="margin-top:12px"><button id="ajSave" class="pri">Guardar</button><span class="sub" id="ajMsg"></span></div>
+    </div>
+    <p class="sub">Los ajustes y tu lista de HU se guardan en <code>panel-datos.json</code>, en la carpeta del panel. La API key no se guarda.</p>
+  </section>
+</main>
+<div id="toast" aria-live="polite"></div>
+
+<script>
+const TOKEN = '__TOKEN__';
+const S = { usuario:'', redmine:'', ajustes:{}, actividades:[], tareas:[], hus:null, week:null, rows:[], simOk:false };
+const $ = s => document.querySelector(s);
+const arr = x => Array.isArray(x) ? x : (x == null ? [] : [x]);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n || 0).toLocaleString('es-CO', { maximumFractionDigits: 2 });
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const monday = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return x; };
+const DIAS = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const link = id => id ? `<a href="${S.redmine}/issues/${id}" target="_blank" rel="noopener">#${id}</a>` : '';
+const badge = (k, t) => `<span class="badge b-${k}">${esc(t)}</span>`;
+
+async function api(path, opt = {}) {
+  const r = await fetch(path, { method: opt.method || 'GET', headers: { 'X-Panel-Token': TOKEN, 'Content-Type': 'application/json' },
+                                body: opt.body ? JSON.stringify(opt.body) : undefined });
+  let j; try { j = await r.json(); } catch { j = { error: 'Respuesta no válida del panel' }; }
+  if (!r.ok || j.error) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
+function toast(msg, err) {
+  const d = document.createElement('div'); if (err) d.className = 'e'; d.textContent = msg;
+  $('#toast').appendChild(d); setTimeout(() => d.remove(), err ? 9000 : 4000);
+}
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+function showTab(t) {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  ['semana','registrar','hus','ajustes'].forEach(v => $('#v-' + v).classList.toggle('hidden', v !== t));
+  if (t === 'hus' && !S.hus) loadHus();
+  if (t === 'registrar' && !S.rows.length) addRow();
+}
+
+/* ---------- Semana ---------- */
+async function loadWeek(start) {
+  S.weekStart = start || S.weekStart || monday(new Date());
+  const end = new Date(S.weekStart); end.setDate(end.getDate() + 6);
+  $('#wkLabel').textContent = `Semana del ${S.weekStart.toLocaleDateString('es-CO',{day:'numeric',month:'short'})} al ${end.toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'numeric'})}`;
+  $('#wkBody').className = 'loading'; $('#wkBody').textContent = 'Cargando…';
+  try { S.week = await api('/api/semana?desde=' + ymd(S.weekStart)); renderWeek(); }
+  catch (e) { $('#wkBody').className = ''; $('#wkBody').innerHTML = `<div class="banner err">${esc(e.message)}</div>`; }
+}
+function renderWeek() {
+  const hd = Number(S.ajustes.horasDia) || 8, items = arr(S.week.tiempos), hoy = ymd(new Date());
+  const porDia = {}; items.forEach(t => (porDia[t.fecha] = porDia[t.fecha] || []).push(t));
+  let cards = '', total = 0, laborables = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(S.weekStart); d.setDate(d.getDate() + i); const k = ymd(d);
+    const h = (porDia[k] || []).reduce((a, t) => a + t.horas, 0); total += h;
+    if (i < 5) laborables++;
+    if (i >= 5 && !h) continue;
+    const pct = Math.min(100, h / hd * 100), over = h > hd;
+    const nota = over ? `<div class="warn">+${fmt(h-hd)} h sobre ${fmt(hd)}</div>` : (h < hd && i < 5 && k <= hoy ? `<div class="sub">Faltan ${fmt(hd-h)} h</div>` : `<div class="sub">&nbsp;</div>`);
+    cards += `<div class="card ${k===hoy?'today':''}"><div class="lbl">${DIAS[i]} ${d.getDate()}</div><div class="big">${fmt(h)} h</div>
+      <div class="bar"><i class="${over?'over':'a'}" style="width:${pct}%"></i></div>${nota}
+      <button class="link" data-reg="${k}">+ Registrar</button></div>`;
+  }
+  const meta = hd * laborables, pctw = Math.min(100, total / meta * 100);
+  let html = `<div class="cards" style="margin-top:14px"><div class="card wide"><div class="lbl">Total semana</div><div class="big">${fmt(total)} h</div>
+    <div class="sub">de ${fmt(meta)} h (${laborables} días × ${fmt(hd)} h)</div><div class="bar"><i class="b" style="width:${pctw}%"></i></div></div>${cards}</div>`;
+  if (!items.length) { $('#wkBody').className = ''; $('#wkBody').innerHTML = html + `<div class="empty">No hay tiempos registrados esta semana.</div>`; bindReg(); return; }
+  // Por tarea
+  const porTarea = {}; items.forEach(t => { const k = t.tarea; porTarea[k] = porTarea[k] || { tarea:t.tarea, nombre:t.tareaNombre, hu:t.hu, huNombre:t.huNombre, horas:0 }; porTarea[k].horas += t.horas; });
+  const pt = Object.values(porTarea).sort((a,b) => b.horas - a.horas).map(t =>
+    `<tr><td>${link(t.tarea)} ${esc(t.nombre)}</td><td>${link(t.hu)} <span class="sub">${esc(t.huNombre)}</span></td><td class="num"><b>${fmt(t.horas)}</b></td></tr>`).join('');
+  html += `<h2>Por tarea</h2><div class="tbl"><table><thead><tr><th>Tarea</th><th>HU</th><th class="num">Horas</th></tr></thead><tbody>${pt}</tbody></table></div>`;
+  // Detalle
+  let det = '';
+  Object.keys(porDia).sort().forEach(k => {
+    const d = parse(k), sum = porDia[k].reduce((a,t) => a + t.horas, 0);
+    det += `<tr class="day"><td colspan="4">${DIAS[(d.getDay()+6)%7]} ${d.toLocaleDateString('es-CO',{day:'numeric',month:'short'})}</td><td class="num">${fmt(sum)} h</td></tr>`;
+    porDia[k].forEach(t => det += `<tr><td>${link(t.tarea)} ${esc(t.tareaNombre)}</td><td>${link(t.hu)}</td><td>${esc(t.actividad)}</td><td>${esc(t.comentario)}</td><td class="num">${fmt(t.horas)}</td></tr>`);
+  });
+  html += `<h2>Detalle</h2><div class="tbl"><table><thead><tr><th>Tarea</th><th>HU</th><th>Actividad</th><th>Comentario</th><th class="num">Horas</th></tr></thead><tbody>${det}</tbody></table></div>`;
+  $('#wkBody').className = ''; $('#wkBody').innerHTML = html; bindReg();
+}
+function bindReg() {
+  document.querySelectorAll('[data-reg]').forEach(b => b.addEventListener('click', () => {
+    showTab('registrar'); const r = S.rows.find(r => !r.issue_id && !r.comments);
+    if (r) r.spent_on = b.dataset.reg; else addRow({ spent_on: b.dataset.reg }, false);
+    renderRows();
+  }));
+}
+$('#wkPrev').onclick = () => { const d = new Date(S.weekStart); d.setDate(d.getDate() - 7); loadWeek(d); };
+$('#wkNext').onclick = () => { const d = new Date(S.weekStart); d.setDate(d.getDate() + 7); loadWeek(d); };
+$('#wkHoy').onclick = () => loadWeek(monday(new Date()));
+$('#wkReload').onclick = () => loadWeek();
+
+/* ---------- Registrar ---------- */
+function defaultAct(issueId) {
+  const reu = String(S.ajustes.tareaReuniones || '');
+  const find = n => S.actividades.find(a => a.name.toLowerCase().startsWith(n));
+  if (reu && String(issueId) === reu) return (find('reuni') || {}).id || '';
+  return (find('desarrollo') || {}).id || '';
+}
+function addRow(v = {}, render = true) {
+  const last = S.rows[S.rows.length - 1];
+  S.rows.push({ spent_on: v.spent_on || (last && last.spent_on) || ymd(new Date()), issue_id: v.issue_id || '', hours: v.hours || '',
+                activity_id: v.activity_id || (v.issue_id ? defaultAct(v.issue_id) : ''), comments: v.comments || '', otro: false });
+  S.simOk = false; if (render) renderRows();
+}
+function taskOptions(sel) {
+  const reu = S.ajustes.tareaReuniones;
+  let o = `<option value="">— Elige la tarea —</option>`;
+  if (reu) o += `<optgroup label="Reuniones"><option value="${reu}" ${String(sel)===String(reu)?'selected':''}>#${reu} Reuniones del sprint</option></optgroup>`;
+  const t = S.tareas.filter(t => String(t.id) !== String(reu));
+  if (t.length) o += `<optgroup label="Mis tareas abiertas">` + t.map(t =>
+    `<option value="${t.id}" ${String(sel)===String(t.id)?'selected':''}>#${t.id} ${esc(t.subject)}${t.hu ? ' · HU ' + t.hu + ' ' + esc((t.huNombre||'').slice(0,40)) : ''}</option>`).join('') + `</optgroup>`;
+  const known = !sel || String(sel) === String(reu) || S.tareas.some(t => String(t.id) === String(sel));
+  o += `<option value="__otro" ${!known?'selected':''}>Otra tarea (escribir N°)…</option>`;
+  return o;
+}
+function renderRows() {
+  const acts = S.actividades.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
+  $('#edRows').innerHTML = S.rows.map((r, i) => {
+    const known = !r.issue_id || String(r.issue_id) === String(S.ajustes.tareaReuniones) || S.tareas.some(t => String(t.id) === String(r.issue_id));
+    const otro = r.otro || !known;
+    return `<tr data-i="${i}">
+      <td class="w-fecha"><input type="date" data-k="spent_on" value="${esc(r.spent_on)}"></td>
+      <td><select data-k="task">${taskOptions(r.issue_id)}</select>
+          <input type="number" data-k="issue_id" placeholder="N° de tarea" value="${esc(r.issue_id)}" class="${otro?'':'hidden'}" style="margin-top:4px"></td>
+      <td class="w-horas"><input type="number" step="0.25" min="0" data-k="hours" value="${esc(r.hours)}" style="text-align:right"></td>
+      <td class="w-act"><select data-k="activity_id"><option value="">—</option>${acts}</select></td>
+      <td><input type="text" data-k="comments" value="${esc(r.comments)}" placeholder="Qué hiciste"></td>
+      <td><button class="link" data-del="${i}" title="Quitar fila">✕</button></td></tr>`;
+  }).join('');
+  S.rows.forEach((r, i) => { const s = document.querySelector(`tr[data-i="${i}"] [data-k="activity_id"]`); if (s) s.value = r.activity_id; });
+  const tot = S.rows.reduce((a, r) => a + (Number(r.hours) || 0), 0);
+  $('#edTotal').textContent = S.rows.length ? `${S.rows.length} fila(s) · ${fmt(tot)} h` : '';
+  $('#edSend').disabled = !S.simOk;
+}
+$('#edRows').addEventListener('input', e => {
+  const tr = e.target.closest('tr'); if (!tr) return; const r = S.rows[+tr.dataset.i], k = e.target.dataset.k;
+  if (k === 'task') {
+    if (e.target.value === '__otro') { r.otro = true; r.issue_id = ''; }
+    else { r.otro = false; r.issue_id = e.target.value; if (!r.activity_id || r.activity_id === defaultAct('')) r.activity_id = defaultAct(r.issue_id); }
+    S.simOk = false; renderRows(); return;
+  }
+  r[k] = e.target.value; S.simOk = false; $('#edSend').disabled = true;
+  if (k === 'hours') { const tot = S.rows.reduce((a, r) => a + (Number(r.hours) || 0), 0); $('#edTotal').textContent = `${S.rows.length} fila(s) · ${fmt(tot)} h`; }
+});
+$('#edRows').addEventListener('click', e => { const d = e.target.closest('[data-del]'); if (d) { S.rows.splice(+d.dataset.del, 1); S.simOk = false; renderRows(); } });
+$('#edAdd').onclick = () => addRow();
+const payload = () => ({ filas: S.rows.map(r => ({ spent_on: r.spent_on, issue_id: Number(r.issue_id) || null, hours: Number(r.hours) || 0,
+                                                   activity_id: Number(r.activity_id) || null, comments: r.comments })) });
+function renderResult(res, enviado) {
+  const filas = arr(res.filas), dias = arr(res.dias), hd = Number(S.ajustes.horasDia) || 8;
+  const nErr = filas.filter(f => f.estado === 'err').length, nNew = filas.filter(f => f.estado === 'nuevo').length;
+  const et = { nuevo: 'Se registrará', ok: 'Registrado', dup: 'Ya existe', err: 'Error' };
+  let ban = enviado
+    ? (nErr ? `<div class="banner err"><b>Enviado con ${nErr} error(es).</b> Corrige las filas en rojo y vuelve a simular.</div>` : `<div class="banner ok"><b>Enviado a Redmine.</b> Los tiempos ya están registrados.</div>`)
+    : (nErr ? `<div class="banner err"><b>Simulación con ${nErr} error(es).</b> Corrígelos antes de enviar.</div>`
+            : `<div class="banner sim"><b>Simulación.</b> Todavía no se ha enviado nada. ${nNew} tiempo(s) listos para enviar.</div>`);
+  const cards = dias.map(d => { const tot = d.ya + d.nuevo, base = Math.max(tot, hd);
+    return `<div class="card"><div class="lbl">${esc(d.fecha)}</div><div class="big">${fmt(tot)} h</div>
+      <div class="sub">Antes: ${fmt(d.ya)} h · ${enviado?'Enviado':'Nuevo'}: ${fmt(d.nuevo)} h</div>
+      <div class="bar"><i class="a" style="width:${d.ya/base*100}%"></i><i class="b" style="width:${d.nuevo/base*100}%"></i></div>
+      ${tot > hd ? `<div class="warn">Pasa de ${fmt(hd)} h</div>` : ''}</div>`; }).join('');
+  const rows = filas.map(f => `<tr><td>${badge(f.estado, et[f.estado])}${f.detalle?`<div class="sub">${esc(f.detalle)}</div>`:''}</td>
+    <td style="white-space:nowrap">${esc(f.spent_on)}</td><td>${link(f.issue_id)} ${esc(f.tarea)}</td><td>${link(f.hu)}</td>
+    <td class="num"><b>${fmt(f.hours)}</b></td><td>${esc(f.actividad)}</td><td>${esc(f.comments)}</td></tr>`).join('');
+  $('#edResult').innerHTML = ban + `<div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${cards}</div><h2>${enviado?'Resultado':'Lo que se enviará'}</h2>
+    <div class="tbl"><table><thead><tr><th>Estado</th><th>Fecha</th><th>Tarea</th><th>HU</th><th class="num">Horas</th><th>Actividad</th><th>Comentario</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return { nErr, nNew };
+}
+$('#edSim').onclick = async () => {
+  if (!S.rows.length) return toast('Agrega al menos una fila.', true);
+  $('#edSim').disabled = true; $('#edResult').innerHTML = '<div class="loading">Simulando…</div>';
+  try { const res = await api('/api/tiempos/simular', { method:'POST', body: payload() }); const r = renderResult(res, false); S.simOk = r.nErr === 0 && r.nNew > 0; }
+  catch (e) { $('#edResult').innerHTML = `<div class="banner err">${esc(e.message)}</div>`; S.simOk = false; }
+  $('#edSim').disabled = false; $('#edSend').disabled = !S.simOk;
+};
+$('#edSend').onclick = async () => {
+  if (!S.simOk) return;
+  if (!confirm('¿Enviar estos tiempos a Redmine? Quedarán registrados a tu nombre.')) return;
+  $('#edSend').disabled = true; $('#edSim').disabled = true;
+  try {
+    const res = await api('/api/tiempos/enviar', { method:'POST', body: payload() }); const r = renderResult(res, true);
+    const okKeys = new Set(arr(res.filas).filter(f => f.estado === 'ok' || f.estado === 'dup').map(f => `${f.spent_on}|${f.issue_id}|${f.hours}|${f.comments}`));
+    S.rows = S.rows.filter(x => !okKeys.has(`${x.spent_on}|${Number(x.issue_id)}|${Number(x.hours)}|${x.comments}`));
+    S.simOk = false; renderRows(); toast(r.nErr ? 'Enviado con errores.' : 'Tiempos registrados en Redmine.', !!r.nErr); loadWeek();
+  } catch (e) { toast(e.message, true); }
+  $('#edSim').disabled = false;
+};
+
+/* ---------- Mis HU ---------- */
+async function loadHus() {
+  $('#huList').className = 'loading'; $('#huList').textContent = 'Cargando…';
+  try { const [h, t] = await Promise.all([api('/api/mis-hu'), api('/api/mis-tareas')]); S.hus = arr(h.hus); S.tareas = arr(t.tareas); renderHus(); renderRows(); }
+  catch (e) { $('#huList').className = ''; $('#huList').innerHTML = `<div class="banner err">${esc(e.message)}</div>`; }
+}
+function sprintDefault(sprints) {
+  const hoy = ymd(new Date()); const c = sprints.filter(s => s.start_date <= hoy && s.end_date >= hoy);
+  return (c.sort((a,b) => (b.start_date > a.start_date ? 1 : -1))[0] || sprints[sprints.length-1] || {}).id;
+}
+function renderHus() {
+  if (!S.hus.length) { $('#huList').className = ''; $('#huList').innerHTML = `<div class="empty">Aún no has agregado HU. Escribe el número arriba y pulsa "Agregar HU".</div>`; return; }
+  $('#huList').className = '';
+  $('#huList').innerHTML = S.hus.map(h => {
+    if (h.error) return `<div class="hu"><div class="row"><h3>${link(h.id)}</h3><span class="badge b-err">${esc(h.error)}</span><span class="spacer"></span><button class="link" data-rm="${h.id}">Quitar</button></div></div>`;
+    const mt = arr(h.misTareas), sp = arr(h.sprints), sd = sprintDefault(sp);
+    const chips = mt.length ? mt.map(t => `<span class="chip">${link(t.id)} ${esc(t.subject)} · <span class="sub">${esc(t.estado)}</span>
+        ${t.cerrada ? '' : `<button class="link" data-time="${t.id}">+ tiempo</button>`}</span>`).join('')
+      : `<span class="sub">Aún no tienes tarea en esta HU.</span>`;
+    return `<div class="hu" data-hu="${h.id}">
+      <div class="row"><h3>${link(h.id)} ${esc(h.subject)}</h3><span class="spacer"></span><button class="link" data-rm="${h.id}">Quitar</button></div>
+      <div class="sub">${esc(h.proyecto)} · ${esc(h.estado)}${h.asignada ? ' · asignada a ' + esc(h.asignada) : ''}</div>
+      <div class="chips">${chips}</div>
+      <div class="row" style="margin-top:8px"><button data-new="${h.id}">${mt.length ? '+ Otra tarea' : '+ Crear mi tarea'}</button></div>
+      <div class="form hidden" id="f-${h.id}">
+        <label>Nombre de la tarea<input data-f="subject" value="${esc(mt.length ? '' : (S.ajustes.nombreTarea || 'FRONTEND'))}"></label>
+        <label>Sprint<select data-f="sprint_id"><option value="">Sin sprint</option>${sp.map(s => `<option value="${s.id}" ${s.id===sd?'selected':''}>${esc(s.name)} (${s.start_date} → ${s.end_date})</option>`).join('')}</select></label>
+        <label>Horas estimadas<input type="number" step="0.5" min="0" data-f="estimated_hours"></label>
+        <label>Inicio<input type="date" data-f="start_date" value="${ymd(new Date())}"></label>
+        <label>Fin<input type="date" data-f="due_date"></label>
+        <div class="row" style="align-self:end"><button class="pri" data-tsim="${h.id}">Simular</button><button class="ok" data-tok="${h.id}" disabled>Crear tarea</button></div>
+        <div data-tres style="grid-column:1/-1"></div>
+      </div></div>`;
+  }).join('');
+}
+function huForm(id) {
+  const f = $('#f-' + id), v = {}; f.querySelectorAll('[data-f]').forEach(i => v[i.dataset.f] = i.value);
+  return { hu: id, subject: v.subject.trim(), sprint_id: Number(v.sprint_id) || null, estimated_hours: Number(v.estimated_hours) || null,
+           start_date: v.start_date || null, due_date: v.due_date || null };
+}
+function renderTarea(box, r, creada) {
+  const et = { nuevo: 'Se creará', ok: 'Creada', dup: 'Ya existe', err: 'Error' };
+  box.innerHTML = `<div class="banner ${r.estado==='err'?'err':(creada&&r.estado==='ok'?'ok':'sim')}">
+    ${badge(r.estado, et[r.estado])} <b>${esc(r.subject)}</b> en la HU ${link(r.hu)}${r.id ? ' → ' + link(r.id) : ''}
+    ${r.sprint ? ' · ' + esc(r.sprint) : ' · sin sprint'}${r.detalle ? `<div class="sub">${esc(r.detalle)}</div>` : ''}
+    ${creada && r.estado==='ok' ? `<div class="sub">Revisa en Redmine que quedó en el sprint.</div>` : ''}</div>
+    ${r.payload && !creada ? `<details><summary>Ver datos que se envían</summary><pre>${esc(r.payload)}</pre></details>` : ''}`;
+}
+$('#huList').addEventListener('input', e => { const f = e.target.closest('.form'); if (f) { const b = f.querySelector('[data-tok]'); if (b) b.disabled = true; } });
+$('#huList').addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.rm) { if (!confirm('¿Quitar esta HU de tu lista? (No cambia nada en Redmine)')) return;
+    try { await api('/api/mis-hu?id=' + t.dataset.rm, { method:'DELETE' }); S.hus = S.hus.filter(h => String(h.id) !== t.dataset.rm); renderHus(); } catch (er) { toast(er.message, true); } }
+  if (t.dataset.new) $('#f-' + t.dataset.new).classList.toggle('hidden');
+  if (t.dataset.time) { showTab('registrar'); const r = S.rows.find(r => !r.issue_id && !r.comments); if (r) { r.issue_id = t.dataset.time; r.activity_id = defaultAct(r.issue_id); } else addRow({ issue_id: t.dataset.time }, false); renderRows(); }
+  if (t.dataset.tsim || t.dataset.tok) {
+    const id = Number(t.dataset.tsim || t.dataset.tok), body = huForm(id), box = $('#f-' + id).querySelector('[data-tres]'), okBtn = $('#f-' + id).querySelector('[data-tok]');
+    if (!body.subject) return toast('Escribe el nombre de la tarea.', true);
+    if (t.dataset.tok && !confirm(`¿Crear la tarea "${body.subject}" en la HU ${id}, asignada a ti?`)) return;
+    t.disabled = true;
+    try {
+      const r = await api(t.dataset.tsim ? '/api/tarea/simular' : '/api/tarea/crear', { method:'POST', body });
+      renderTarea(box, r, !!t.dataset.tok);
+      if (t.dataset.tsim) okBtn.disabled = r.estado !== 'nuevo';
+      else if (r.estado === 'ok') { toast(`Tarea #${r.id} creada.`); setTimeout(loadHus, 600); }
+    } catch (er) { box.innerHTML = `<div class="banner err">${esc(er.message)}</div>`; }
+    if (t.dataset.tsim) t.disabled = false;
+  }
+});
+$('#huAdd').onclick = async () => {
+  const id = Number($('#huNew').value); if (!id) return toast('Escribe el número de la HU.', true);
+  $('#huAdd').disabled = true;
+  try { await api('/api/mis-hu', { method:'POST', body:{ id } }); $('#huNew').value = ''; toast(`HU ${id} agregada.`); await loadHus(); }
+  catch (e) { toast('No se pudo agregar: ' + e.message, true); }
+  $('#huAdd').disabled = false;
+};
+$('#huNew').addEventListener('keydown', e => { if (e.key === 'Enter') $('#huAdd').click(); });
+$('#huReload').onclick = loadHus;
+
+/* ---------- Ajustes ---------- */
+function fillAjustes() { $('#ajHoras').value = S.ajustes.horasDia ?? 8; $('#ajNombre').value = S.ajustes.nombreTarea ?? 'FRONTEND'; $('#ajReu').value = S.ajustes.tareaReuniones ?? ''; }
+$('#ajSave').onclick = async () => {
+  try {
+    const r = await api('/api/ajustes', { method:'POST', body:{ horasDia: Number($('#ajHoras').value) || 8, nombreTarea: $('#ajNombre').value.trim() || 'FRONTEND',
+                                                              tareaReuniones: Number($('#ajReu').value) || null } });
+    S.ajustes = r.ajustes; $('#ajMsg').textContent = 'Guardado.'; setTimeout(() => $('#ajMsg').textContent = '', 2500); renderRows(); if (S.week) renderWeek();
+  } catch (e) { toast(e.message, true); }
+};
+
+$('#btnSalir').onclick = async () => {
+  if (!confirm('¿Cerrar el panel? Se detiene el servidor local.')) return;
+  try { await api('/api/salir', { method:'POST' }); } catch {}
+  document.body.innerHTML = '<main><h2>Panel cerrado</h2><p class="sub">Para volver a abrirlo, ejecuta de nuevo abrir-panel (.bat en Windows, .command en macOS, .sh en Linux).</p></main>';
+};
+
+/* ---------- Inicio ---------- */
+(async () => {
+  try {
+    const r = await api('/api/inicio');
+    S.usuario = r.usuario; S.redmine = r.redmine; S.ajustes = r.ajustes || {}; S.actividades = arr(r.actividades);
+    $('#who').textContent = `${r.usuario} · ${r.redmine.replace('https://','')}`;
+    fillAjustes(); loadWeek(monday(new Date()));
+    api('/api/mis-tareas').then(t => { S.tareas = arr(t.tareas); renderRows(); }).catch(() => {});
+  } catch (e) { $('#who').textContent = 'Sin conexión con el panel'; $('#wkBody').innerHTML = `<div class="banner err">${esc(e.message)}. ¿Sigue abierta la ventana del panel?</div>`; }
+})();
+</script>
+</body>
+</html>

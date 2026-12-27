@@ -1,0 +1,10 @@
+{
+  "id": "78796-exploracion4",
+  "descripcion": "Exploración POC 78796 parte 4 (id 51145 como elemento)",
+  "sql": "hu/78796-poc-exploracion4.sql",
+  "esperado": {
+    "exit": 0,
+    "debe_contener": ["solo lectura", "Base:"],
+    "no_debe_contener": ["ERROR:", "no permitidas"]
+  }
+}

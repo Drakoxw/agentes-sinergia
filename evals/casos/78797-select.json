@@ -1,0 +1,10 @@
+{
+  "id": "78797-select",
+  "descripcion": "SELECT permitido en prv_listas_elementos (POC 78797)",
+  "sql": "hu/78797-prueba-select.sql",
+  "esperado": {
+    "exit": 0,
+    "debe_contener": ["solo lectura", "Base:"],
+    "no_debe_contener": ["ERROR:", "no permitidas"]
+  }
+}

@@ -1,0 +1,11 @@
+# Herramientas que necesita cada agente. La leen preparar.sh (Linux y macOS) y preparar.cmd (Windows).
+# Para agregar una: copia una línea y cambia los datos. "-" = no se instala sola en ese sistema.
+# nombre|minimo|agentes|para qué|apt|dnf|pacman|brew|winget
+node|20.19|hu flujo lider manager dev qa uiux sec auditor registro|Redmine, base de datos y Angular|-|nodejs|nodejs npm|node|OpenJS.NodeJS.LTS
+git|2|flujo lider dev qa sec auditor|ver los cambios del repo|git|git|git|git|Git.Git
+psql|12|hu flujo lider manager dev|consultar la base de desarrollo|postgresql-client|postgresql|postgresql-libs|libpq|PostgreSQL.PostgreSQL.17
+java|21|flujo lider dev qa|compilar y probar los microservicios Spring Boot|openjdk-21-jdk|java-21-openjdk-devel|jdk21-openjdk|--cask temurin@21|EclipseAdoptium.Temurin.21.JDK
+chrome|0|flujo lider dev qa|pruebas de Angular (Karma)|chromium|chromium|chromium|--cask google-chrome|Google.Chrome
+python|3.8|hu manager registro auditor|leer y escribir el Excel|python3|python3|python|python|Python.Python.3.13
+openpyxl|3|hu manager registro auditor|leer y escribir el Excel|python3-openpyxl|python3-openpyxl|python-openpyxl|-|-
+libreoffice|0|hu registro|recalcular las fórmulas del Excel|libreoffice-calc|libreoffice-calc|libreoffice-fresh|--cask libreoffice|TheDocumentFoundation.LibreOffice
