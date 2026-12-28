@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    
+    - name: Set up Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+    
+    - name: Install dependencies
+      run: |
+        pip install openpyxl
+        npm install
+    
+    - name: Run build
+      run: python build.py
+    
+    - name: Run evals
+      run: python evals/eval.py
+    
+    - name: Validate schemas
+      run: python -c "from src.esquema import validar_manifest, cargar_esquema; print('Esquemas OK')"

@@ -7,7 +7,8 @@
     "build": "python build.py",
     "eval": "python evals/eval.py",
     "bootstrap": "bash redmine/preparar.sh --evals",
-    "test": "python build.py && python evals/eval.py"
+    "test": "python build.py && python evals/eval.py && python tests/test_build.py && node tests/test_redmine.mjs && python tests/test_preparar.py && python tests/test_codigos.py",
+    "test:unit": "python tests/test_build.py && node tests/test_redmine.mjs && python tests/test_preparar.py && python tests/test_codigos.py"
   },
   "engines": {
     "node": ">=20"
