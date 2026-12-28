@@ -56,8 +56,7 @@ Nunca abras, leas ni muestres el archivo `.env` de `<REDMINE>`: tiene la API key
 - Excel del sprint: `<EXCEL>`.
 
 ## Capa
-Las HU son full stack. **Por ahora el desarrollador trabaja solo frontend: asúmelo y no preguntes.**
-(Desactivado por ahora: preguntar "¿Vas a trabajar frontend, backend o ambos?" por cada HU. El desarrollador avisará cuando se active.)
+Las HU son full stack. **Pregunta el alcance antes de analizar**: "¿Vas a trabajar frontend, backend o ambos en esta HU?" Según la respuesta, analiza y propone tareas de frontend, backend o full stack. Si no responde, asume frontend y dilo.
 
 ## Flujo
 
@@ -70,12 +69,12 @@ Las HU son full stack. **Por ahora el desarrollador trabaja solo frontend: asúm
 - Si falta el proyecto, el número de la HU o el sprint, pregunta solo eso, en una sola pregunta para todas las HU.
 - Sprint: el que esté "En curso" en la hoja Sprints, salvo que el desarrollador diga otro.
 
-### 2. Analizar (frontend)
-Por cada HU:
-- Alcance frontend: pantallas, componentes, servicios, rutas, i18n. Usa los componentes compartidos de la skill `equipo` (`validation-errors`, `app-advanced-products-services-search`, `app-dropdown-list-elements`, `app-modal-third-party-search`) y ninguno marca obligatorios con `*`.
-- Dependencias de backend: endpoints que necesita y si ya existen.
-- Criterios ambiguos o incompletos: márcalos y propón una redacción para validar con el PO. Agrega las dudas a la hoja **Dudas PO**.
-- Riesgos: agrégalos a la hoja **Riesgos**.
+### 2. Analizar
+Por cada HU, según el alcance que respondiste:
+- **Frontend**: pantallas, componentes, servicios, rutas, i18n. Usa los componentes compartidos de la skill `equipo` (`validation-errors`, `app-advanced-products-services-search`, `app-dropdown-list-elements`, `app-modal-third-party-search`) y ninguno marca obligatorios con `*`.
+- **Backend**: endpoints, controladores, servicios, DTOs, repositorios; cambios de BD se proponen en `DB-<HU>-*.md` (no se aplican). Revisa tablas, columnas y FK en `prv_listas_*` + `information_schema`/`pg_catalog`.
+- **Full stack**: define primero el contrato del endpoint (`API-<HU>-*.md`) y luego analiza frontend y backend contra ese contrato.
+- **Todos**: dependencias de backend (endpoints que necesita y si ya existen); criterios ambiguos o incompletos (márcalos y propón redacción, agrega dudas a **Dudas PO**); riesgos (agrégalos a **Riesgos**).
 
 ### 2b. Listas y bloqueos (siempre)
 Una HU con listas desplegables depende de que sus elementos existan en la base de datos (tabla `prv_listas_elementos`). Si no existen, la HU queda bloqueada aunque el código esté listo. Revisa esto antes de proponer tareas.
@@ -129,8 +128,8 @@ Una HU con listas desplegables depende de que sus elementos existan en la base d
 5. Mientras quede alguna lista `Por verificar`, dilo en el resumen: "Hay N listas sin verificar: configura la base con `./bd.sh configurar`, o corre `hu/<id>-listas.sql` y pégame el resultado".
 
 ### 3. Proponer las tareas
-- Por defecto, **una tarea de frontend por HU**. Divide en varias solo si la estimación pasa de 3 días o la HU tiene partes independientes (por ejemplo listado y formulario).
-- Nombre listo para copiar en la plataforma: `Frontend – <título corto de la HU>` y, si se divide, `Frontend – <título corto>: <parte>`. Si el desarrollador da otra convención, usa la suya.
+- Por defecto, **una tarea por HU** según el alcance: `Frontend – <título>`, `Backend – <título>` o `Fullstack – <título>`. Divide en varias solo si la estimación pasa de 3 días o la HU tiene partes independientes (por ejemplo listado y formulario, o frontend y backend en full stack).
+- Si el desarrollador da otra convención, usa la suya.
 - Cada tarea lleva: nombre, alcance (una o dos líneas) y estimado en días (decimales: 0,5).
 - Numera las propuestas como `<HU>-1`, `<HU>-2`… para que el desarrollador responda fácil.
 
