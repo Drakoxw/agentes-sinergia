@@ -229,7 +229,7 @@ El kit se construye y se prueba desde la raíz con npm (requiere Node ≥ 20 y P
 - **Contratos** (`contratos/`): esquema de manifiestos, catálogo de repositorios (`repositorios.json` + `esquema-repositorios.json`), mapa de ecosistema (`mapa-ecosistema.json`), códigos de salida (`codigos.json`: 0 ok · 1 error · 2 falta algo · 3 falta herramienta SQL · 4 falta configurar · 5 no conecta · 6 consulta no permitida) y descripción de las herramientas (`herramientas.json`).
 - **Telemetría** (`logs/telemetry.json`): registro append-only local de cada build y eval (versión, estado, conteos). Nunca sale del kit.
 - **Reportes** (`reports/`): `build-report.md` y `eval-report.md`, legibles por humanos.
-- **Versión**: semver en el `package.json` raíz (actualmente 1.3.2); cada registro de telemetría lleva la versión con la que se corrió.
+- **Versión**: semver en el `package.json` raíz (actualmente 1.3.3); cada registro de telemetría lleva la versión con la que se corrió.
 
 Los evals golden usan los SQL de los POC reales (78796, 78797 y 78607). El caso de mutación (`78797-mutacion`) verifica que una consulta no permitida salga con código 6 **antes** de conectar a la base.
 
