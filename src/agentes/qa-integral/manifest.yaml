@@ -1,0 +1,6 @@
+name: "qa-integral"
+trigger: "@qa-integral"
+level: 2
+role: "qa"
+category: "quality"
+tags: ["qa", "integral", "producción", "e2e", "cobertura", "evidencia", "deploy", "visto-bueno"]

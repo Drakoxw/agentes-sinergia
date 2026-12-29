@@ -1,0 +1,553 @@
+{
+  "ecosistema": "Tecnologías Sinergia",
+  "url_base": "https://git-codecommit.us-east-2.amazonaws.com/v1/repos/",
+  "fuentes": [
+    "contratos/repositorios.json (URLs confirmadas desde remotos locales)",
+    "CONTEXTO-HIS.md (mapa del ecosistema HIS, rutas, puertos, prefijos y alcance)"
+  ],
+  "nota": "Mapa de repositorios y su relación. Una HU o épica puede afectar más de un repo: usa contratos/mapa-ecosistema.json para decidir de dónde y a dónde apuntar, con las políticas de selección (legacy cerrado, ERP internacional, HIS). Las reglas de código viven en el AGENTS.md de cada repo (columna 'contexto'), no aquí. url=null significa que la URL aún no está confirmada: verificar en CodeCommit antes de usarla (url_base + id es solo referencia).",
+  "repositorios": [
+    {
+      "id": "aleerp-frontend-international",
+      "nombre": "ERP Internacional (Frontend)",
+      "url": "https://git-codecommit.us-east-2.amazonaws.com/v1/repos/aleerp-frontend-international",
+      "tipo": "frontend",
+      "ecosistema": "ERP Internacional",
+      "stack": "Angular 20 (standalone + signals), TypeScript strict, PrimeNG 20 + Tailwind 3, Karma/Jasmine",
+      "descripcion": "Versión internacional del frontend del ERP ALEERP; proyecto principal activo, con migración desde erp-old/. App Angular independiente: el shell HIS no la carga. Cubre contabilidad, facturación, inventario, nómina, tesorería, cartera, compras y talento humano. Por defecto consume `aleerp-backend-international` y depende de `his-ms-backend-security`; para nuevas HU con alcance HIS puede consumir otros repositorios.",
+      "ruta": "frontend/aleerp-frontend-international",
+      "ruta_local": "front/aleerp-frontend-international",
+      "raiz_codigo": "app",
+      "relacion": {
+        "tipo": "version-internacional-de",
+        "repo": "sinergiaerp-frontend"
+      },
+      "contexto": "app/AGENTS.md",
+      "alcance": [
+        "contabilidad",
+        "facturación",
+        "inventario",
+        "nómina",
+        "tesorería",
+        "cartera",
+        "compras",
+        "talento humano",
+        "migración ERP"
+      ]
+    },
+    {
+      "id": "sinergiaerp-frontend",
+      "nombre": "Ale ERP (Frontend base)",
+      "url": "https://git-codecommit.us-east-2.amazonaws.com/v1/repos/sinergiaerp-frontend",
+      "tipo": "frontend",
+      "ecosistema": "Ale ERP",
+      "stack": "Angular 7 (ng build --prod), TypeScript, Karma/Jasmine",
+      "descripcion": "Proyecto base/legado de Ale ERP del que deriva la versión internacional; fuente de referencia para migraciones. Codependiente con `sinergiaerp-backend-full`: para las HU del ERP legacy no se deben usar otros proyectos.",
+      "ruta": "frontend/sinergiaerp-frontend",
+      "ruta_local": "front/sinergiaerp-frontend",
+      "raiz_codigo": "app",
+      "relacion": {
+        "tipo": "version-base",
+        "repo": "aleerp-frontend-international"
+      },
+      "contexto": null,
+      "alcance": [
+        "legado ERP",
+        "referencia de migración"
+      ]
+    },
+    {
+      "id": "sinergiaerp-backend-full",
+      "nombre": "Ale ERP Backend (base/legado)",
+      "url": null,
+      "tipo": "backend",
+      "ecosistema": "Ale ERP",
+      "stack": "PHP, Laravel (backend legacy de Ale ERP)",
+      "descripcion": "Backend base/legado de Ale ERP, citado como repo oficial en el Jenkinsfile y el Dockerfile de aleerp-backend-international. Codependiente con sinergiaerp-frontend: en los legados no se deben usar otros proyectos.",
+      "ruta": "backend/sinergiaerp-backend-full",
+      "raiz_codigo": "app",
+      "relacion": {
+        "tipo": "backend-de",
+        "repo": "sinergiaerp-frontend"
+      },
+      "contexto": null,
+      "alcance": [
+        "backend ERP legado",
+        "referencia de migración"
+      ]
+    },
+    {
+      "id": "aleerp-backend-international",
+      "nombre": "ERP Internacional (Backend)",
+      "url": "https://git-codecommit.us-east-2.amazonaws.com/v1/repos/aleerp-backend-international",
+      "tipo": "backend",
+      "ecosistema": "ERP Internacional",
+      "stack": "PHP 7.4, Laravel 5.7, Dingo API, módulos nwidart, PostgreSQL (public + his)",
+      "descripcion": "Backend principal del ERP internacional (ALEERP Colombia, HIS Colombia y HIS USA), con migraciones por país (HIS_ENABLED, HIS_USA_ENABLED). Depende de `his-ms-backend-security` para autenticación/autorización. Las impresiones y exportables hoy se generan aquí; las nuevas deben planearse en `his-prints-api` y se migrarán progresivamente todas las impresiones/exportables del ERP internacional.",
+      "ruta": "backend/aleerp-backend-international",
+      "ruta_local": "back/aleerp-backend-international",
+      "raiz_codigo": "app",
+      "relacion": {
+        "tipo": "backend-de",
+        "repo": "aleerp-frontend-international"
+      },
+      "contexto": "app/AGENTS.md",
+      "alcance": [
+        "backend ERP",
+        "facturación",
+        "contabilidad",
+        "migraciones multi-país",
+        "planes USA",
+        "impresiones ERP (actual)"
+      ]
+    },
+    {
+      "id": "his-frontend-v2",
+      "nombre": "Shell HIS",
+      "url": "https://git-codecommit.us-east-2.amazonaws.com/v1/repos/his-frontend-v2",
+      "tipo": "frontend",
+      "ecosistema": "ALE HIS",
+      "stack": "Angular 20, PrimeNG 20, TailwindCSS 3, TypeScript 5.9, Native Federation",
+      "descripcion": "Aplicación principal de ALE HIS: login, menú, layout, rutas y carga de microfronts. Incluye pantallas propias de dashboard, administración, parámetros, pacientes, admisiones, citas y atención.",
+      "ruta": "frontend/his-frontend-v2",
+      "ruta_local": "front/his-frontend-v2",
+      "puerto": 4200,
+      "raiz_codigo": "app",
+      "relacion": {
+        "tipo": "carga-microfronts",
+        "repo": "his-mf-transversales"
+      },
+      "contexto": "app/AGENTS.md",
+      "alcance": [
+        "login",
+        "usuarios",
+        "roles",
+        "empresas",
+        "sedes",
+        "listas",
+        "plantillas",
+        "pacientes",
+        "citas",
+        "admisiones",
+        "atención",
+        "dashboard",
+        "menú",
+        "rutas"
+      ]
+    },
+    {
+      "id": "his-mf-transversales",
+      "nombre": "MF Transversales",
+      "url": null,
+      "tipo": "microfront",
+      "ecosistema": "ALE HIS",
+      "stack": "Angular 20, Native Federation",
+      "descripcion": "Microfront remoto con componentes clínicos reutilizables: anamnesis, diagnósticos, notas médicas y de enfermería, incapacidades, ordenamiento, signos vitales, plan de manejo, conciliación de medicamentos, formularios y consentimiento informado.",
+      "ruta": "frontend/his-mf-transversales",
+      "puerto": 4202,
+      "raiz_codigo": "app",
+      "relacion": {
+        "tipo": "remoto-de",
+        "repo": "his-frontend-v2"
+      },
+      "contexto": null,
+      "alcance": [
+        "registro clínico compartido",
+        "anamnesis",
+        "diagnósticos",
+        "notas médicas",
+        "incapacidades",
+        "ordenamiento",
+        "signos vitales",
+        "conciliación de medicamentos",
+        "consentimiento informado"
+      ]
+    },
+    {
+      "id": "his-mf-odontologia",
+      "nombre": "MF Odontología",
+      "url": null,
+      "tipo": "microfront",
+      "ecosistema": "ALE HIS",
+      "stack": "Angular 20, Native Federation",
+      "descripcion": "Microfront remoto odontológico: odontograma, periodontograma, índices O'Leary y COP/CEO, plan de tratamiento, procedimientos, prescripciones, convenciones y piezas dentales.",
+      "ruta": "frontend/his-mf-odontologia",
+      "puerto": 4203,
+      "raiz_codigo": "app",
+      "relacion": {
+        "tipo": "remoto-de",
+        "repo": "his-frontend-v2"
+      },
+      "contexto": null,
+      "alcance": [
+        "odontología",
+        "odontograma",
+        "periodontograma",
+        "plan de tratamiento",
+        "prescripciones",
+        "piezas dentales"
+      ]
+    },
+    {
+      "id": "his-mf-financial",
+      "nombre": "MF Financiero",
+      "url": null,
+      "tipo": "microfront",
+      "ecosistema": "ALE HIS",
+      "stack": "Angular 20, Native Federation",
+      "descripcion": "Microfront remoto de ventas y reportes financieros de HIS.",
+      "ruta": "frontend/his-mf-financial",
+      "puerto": 4204,
+      "raiz_codigo": "app",
+      "relacion": {
+        "tipo": "remoto-de",
+        "repo": "his-frontend-v2"
+      },
+      "contexto": null,
+      "alcance": [
+        "ventas HIS",
+        "reportes financieros",
+        "recaudos",
+        "condiciones de pago"
+      ]
+    },
+    {
+      "id": "his-mf-librerias",
+      "nombre": "Librerías compartidas HIS",
+      "url": "https://git-codecommit.us-east-2.amazonaws.com/v1/repos/his-mf-librerias",
+      "tipo": "libreria",
+      "ecosistema": "ALE HIS",
+      "stack": "Angular 20, TailwindCSS 4, @his-sinergia/lib-utils y @his-sinergia/lib-services (Nexus)",
+      "descripcion": "Workspace con las librerías compartidas de HIS publicadas en Nexus: lib-utils (modelos, enums, validaciones, pipes) y lib-services (servicios y componentes UI; depende de lib-utils). No es un microfront. Exclusivas de HIS: prohibidas en migración de ERP viejo a nuevo.",
+      "ruta": "frontend/his-mf-librerias",
+      "ruta_local": "front/his-mf-librerias",
+      "puerto": 4301,
+      "raiz_codigo": "app",
+      "relacion": {
+        "tipo": "libreria-compartida-de",
+        "repo": "his-frontend-v2"
+      },
+      "contexto": "app/AGENTS.md",
+      "alcance": [
+        "componentes compartidos HIS",
+        "utilidades",
+        "validaciones",
+        "pipes",
+        "servicios UI"
+      ]
+    },
+    {
+      "id": "his-ms-backend-admisiones",
+      "nombre": "Microservicio Admisiones",
+      "url": null,
+      "tipo": "backend",
+      "ecosistema": "ALE HIS",
+      "stack": "Java 21, Spring Boot 4.0.x, PostgreSQL (esquema his)",
+      "descripcion": "Admite pacientes y gestiona historia clínica: antecedentes, examen físico, signos vitales, incapacidades, remisiones, laboratorios, consentimientos y consulta de códigos ICD.",
+      "ruta": "backend/his-ms-backend-admisiones",
+      "puerto": 9002,
+      "prefijo": "/admisiones",
+      "raiz_codigo": "app",
+      "relacion": {
+        "tipo": "microservicio-de",
+        "ecosistema": "ALE HIS"
+      },
+      "contexto": null,
+      "alcance": [
+        "admisiones",
+        "historia clínica",
+        "antecedentes",
+        "examen físico",
+        "signos vitales",
+        "incapacidades",
+        "remisiones",
+        "laboratorios",
+        "consentimientos",
+        "códigos ICD"
+      ]
+    },
+    {
+      "id": "his-ms-backend-agenda",
+      "nombre": "Microservicio Agenda",
+      "url": null,
+      "tipo": "backend",
+      "ecosistema": "ALE HIS",
+      "stack": "Java 21, Spring Boot 4.0.x, PostgreSQL (esquema his)",
+      "descripcion": "Gestiona citas: disponibilidad, calendario, asignación, cancelación, traslado y demanda no atendida. El paquete v2 es el código activo; el resto es legado.",
+      "ruta": "backend/his-ms-backend-agenda",
+      "puerto": 9003,
+      "prefijo": "/agenda",
+      "raiz_codigo": "app",
+      "relacion": {
+        "tipo": "microservicio-de",
+        "ecosistema": "ALE HIS"
+      },
+      "contexto": "app/AGENTS.md",
+      "alcance": [
+        "citas",
+        "agenda",
+        "disponibilidad",
+        "calendario",
+        "cancelación",
+        "traslado",
+        "demanda no atendida"
+      ]
+    },
+    {
+      "id": "his-ms-backend-parameter",
+      "nombre": "Microservicio Parámetros",
+      "url": "https://git-codecommit.us-east-2.amazonaws.com/v1/repos/his-ms-backend-parameter",
+      "tipo": "backend",
+      "ecosistema": "ALE HIS",
+      "stack": "Java 21, Spring Boot 4.0.1, Maven (./mvnw), PostgreSQL",
+      "descripcion": "Configura los datos maestros: empresas, sedes, módulos, permisos, listas, productos, contratos, formularios dinámicos y plantillas.",
+      "ruta": "backend/his-ms-backend-parameter",
+      "ruta_local": "back/his-ms-backend-parameter",
+      "puerto": 9006,
+      "prefijo": "/parametros",
+      "raiz_codigo": "app",
+      "relacion": {
+        "tipo": "microservicio-de",
+        "ecosistema": "ALE HIS"
+      },
+      "contexto": "app/AGENTS.md",
+      "alcance": [
+        "empresas",
+        "sedes",
+        "módulos",
+        "permisos",
+        "listas",
+        "elementos de lista",
+        "productos",
+        "contratos",
+        "formularios dinámicos",
+        "plantillas"
+      ]
+    },
+    {
+      "id": "his-ms-backend-security",
+      "nombre": "Microservicio Seguridad",
+      "url": "https://git-codecommit.us-east-2.amazonaws.com/v1/repos/his-ms-backend-security",
+      "tipo": "backend",
+      "ecosistema": "ALE HIS",
+      "stack": "Java 17, Spring Boot 2.7.18, Spring Cloud, Maven",
+      "descripcion": "Autentica y autoriza: usuarios, roles, permisos especiales, JWT, MFA, WebAuthn y huella dactilar.",
+      "ruta": "backend/his-ms-backend-security",
+      "ruta_local": "back/his-ms-backend-security",
+      "puerto": 9007,
+      "prefijo": "/security",
+      "raiz_codigo": "app",
+      "relacion": {
+        "tipo": "microservicio-de",
+        "ecosistema": "ALE HIS"
+      },
+      "contexto": null,
+      "alcance": [
+        "login",
+        "usuarios",
+        "roles",
+        "permisos especiales",
+        "JWT",
+        "MFA",
+        "WebAuthn",
+        "huella dactilar"
+      ]
+    },
+    {
+      "id": "his-ms-backend-terceros",
+      "nombre": "Microservicio Terceros",
+      "url": null,
+      "tipo": "backend",
+      "ecosistema": "ALE HIS",
+      "stack": "Java 21, Spring Boot 4.0.x, PostgreSQL (esquema his)",
+      "descripcion": "Administra terceros (personas y entidades, incluidos pacientes), sus huellas, contratos y copagos.",
+      "ruta": "backend/his-ms-backend-terceros",
+      "puerto": 9009,
+      "prefijo": "/terceros",
+      "raiz_codigo": "app",
+      "relacion": {
+        "tipo": "microservicio-de",
+        "ecosistema": "ALE HIS"
+      },
+      "contexto": null,
+      "alcance": [
+        "pacientes",
+        "terceros",
+        "personas",
+        "entidades",
+        "huellas",
+        "contratos",
+        "copagos"
+      ]
+    },
+    {
+      "id": "his-ms-odontologia",
+      "nombre": "Microservicio Odontología",
+      "url": null,
+      "tipo": "backend",
+      "ecosistema": "ALE HIS",
+      "stack": "Java 21, Spring Boot 4.0.x, PostgreSQL (esquema his)",
+      "descripcion": "Gestiona odontograma, convenciones, piezas dentales, plan de tratamiento, evolución e índice COP/CEO.",
+      "ruta": "backend/his-ms-odontologia",
+      "puerto": 9011,
+      "prefijo": "/odontologia",
+      "raiz_codigo": "app",
+      "relacion": {
+        "tipo": "microservicio-de",
+        "ecosistema": "ALE HIS"
+      },
+      "contexto": null,
+      "alcance": [
+        "odontología",
+        "odontograma",
+        "convenciones",
+        "piezas dentales",
+        "plan de tratamiento",
+        "evolución",
+        "COP/CEO"
+      ]
+    },
+    {
+      "id": "his-ms-transversales",
+      "nombre": "Microservicio Transversales",
+      "url": null,
+      "tipo": "backend",
+      "ecosistema": "ALE HIS",
+      "stack": "Java 21, Spring Boot 4.0.x, PostgreSQL (esquema his)",
+      "descripcion": "Ofrece funciones clínicas compartidas: ordenamiento, registro médico, formularios dinámicos, conciliación de medicamentos y hoja de actividades.",
+      "ruta": "backend/his-ms-transversales",
+      "puerto": 9014,
+      "prefijo": "/transversales",
+      "raiz_codigo": "app",
+      "relacion": {
+        "tipo": "microservicio-de",
+        "ecosistema": "ALE HIS"
+      },
+      "contexto": null,
+      "alcance": [
+        "registro clínico compartido",
+        "ordenamiento",
+        "formularios dinámicos",
+        "conciliación de medicamentos",
+        "hoja de actividades"
+      ]
+    },
+    {
+      "id": "his-ms-financial",
+      "nombre": "Microservicio Financiero",
+      "url": null,
+      "tipo": "backend",
+      "ecosistema": "ALE HIS",
+      "stack": "Java 21, Spring Boot 4.0.x, WebFlux + R2DBC (reactivo), PostgreSQL",
+      "descripcion": "Gestiona ventas, recaudos, condiciones de pago, TRM y reportes financieros de HIS.",
+      "ruta": "backend/his-ms-financial",
+      "puerto": 9015,
+      "prefijo": "/financial",
+      "raiz_codigo": "app",
+      "relacion": {
+        "tipo": "microservicio-de",
+        "ecosistema": "ALE HIS"
+      },
+      "contexto": "app/AGENTS.md",
+      "alcance": [
+        "ventas HIS",
+        "recaudos",
+        "condiciones de pago",
+        "TRM",
+        "reportes financieros"
+      ]
+    },
+    {
+      "id": "his-ms-files",
+      "nombre": "Microservicio Archivos",
+      "url": null,
+      "tipo": "backend",
+      "ecosistema": "ALE HIS",
+      "stack": "Java 21, Spring Boot 4.0.x, reactivo, Redis, Oracle Object Storage",
+      "descripcion": "Sube, lista, elimina y entrega archivos de Oracle Object Storage mediante URLs prefirmadas, con caché en Redis. Ruta base interna: /api/v3/bucket.",
+      "ruta": "backend/his-ms-files",
+      "puerto": 8080,
+      "prefijo": "/files",
+      "raiz_codigo": "app",
+      "relacion": {
+        "tipo": "microservicio-de",
+        "ecosistema": "ALE HIS"
+      },
+      "contexto": null,
+      "alcance": [
+        "archivos adjuntos",
+        "carga de archivos",
+        "Oracle Object Storage",
+        "URLs prefirmadas"
+      ]
+    },
+    {
+      "id": "his-prints-api",
+      "nombre": "API de Impresión",
+      "url": null,
+      "tipo": "api",
+      "ecosistema": "ALE HIS",
+      "stack": "NestJS 10, TypeORM con SQL directo, pdfmake, exceljs",
+      "descripcion": "Genera reportes y documentos en PDF, Excel y CSV. Endpoints: /print y /export. Destino de las nuevas impresiones/exportables del ERP internacional y de la migración progresiva desde `aleerp-backend-international`.",
+      "ruta": "backend/his-prints-api",
+      "puerto": 9004,
+      "prefijo": "/impresiones",
+      "raiz_codigo": "app",
+      "relacion": {
+        "tipo": "servicio-transversal-de",
+        "ecosistema": "ALE HIS"
+      },
+      "contexto": "app/AGENTS.md",
+      "alcance": [
+        "PDF",
+        "Excel",
+        "CSV",
+        "impresión",
+        "exportación",
+        "reportes"
+      ]
+    },
+    {
+      "id": "his-ms-backend-liquibase",
+      "nombre": "Liquibase (migraciones HIS)",
+      "url": null,
+      "tipo": "soporte",
+      "ecosistema": "ALE HIS",
+      "stack": "Java, Maven, Liquibase, PostgreSQL",
+      "descripcion": "Versiona la base de datos de HIS. Migraciones y datos semilla en src/main/resources/db/v2/migrations y src/main/resources/db/v2/seeders. Excepción: el pom.xml está en la raíz del repo (sin subcarpeta app/).",
+      "ruta": "backend/his-ms-backend-liquibase",
+      "raiz_codigo": ".",
+      "relacion": {
+        "tipo": "soporte-de",
+        "ecosistema": "ALE HIS"
+      },
+      "contexto": null,
+      "alcance": [
+        "migraciones de base de datos",
+        "tablas",
+        "datos semilla",
+        "esquema his"
+      ]
+    },
+    {
+      "id": "his-ms-library",
+      "nombre": "Sinergia Library (Java)",
+      "url": null,
+      "tipo": "libreria",
+      "ecosistema": "ALE HIS",
+      "stack": "Java, Maven, publicada en Nexus como sinergia-library",
+      "descripcion": "Librería Java compartida, usada por Odontología y Transversales.",
+      "ruta": "backend/his-ms-library",
+      "raiz_codigo": "app",
+      "relacion": {
+        "tipo": "libreria-compartida-de",
+        "repo": "his-ms-odontologia"
+      },
+      "contexto": null,
+      "alcance": [
+        "utilidades Java compartidas",
+        "librería Nexus"
+      ]
+    }
+  ]
+}

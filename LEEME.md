@@ -1,8 +1,27 @@
 # Kit de agentes de desarrollo — Tecnologías Sinergia
 
-Equipo de agentes de IA (Claude) para trabajar las HU de **Ale ERP** y **Ale HIS**: desde la lectura de la HU en Redmine y el diseño en Figma hasta el código probado, con el registro de tiempos en el Excel del sprint y en Redmine.
+Equipo de agentes de IA (Claude) para trabajar las HU de **ERP Internacional / Ale ERP** y **Ale HIS**: desde la lectura de la HU en Redmine y el diseño en Figma hasta el código probado, con el registro de tiempos en el Excel del sprint y en Redmine.
 
 La IA propone y tú decides. Ningún agente sube código, y los tiempos solo se envían a Redmine cuando tú lo confirmas.
+
+## Casos de uso: cuándo usar @manager vs @flujo
+
+### Usa `@manager` (Gerente de Épica) cuando:
+- Tienes una **épica** con múltiples HU relacionadas y necesitas coordinar todo el alcance.
+- Necesitas **distribuir tareas** entre desarrolladores (ej. "1 back, 1 front, 1 fullstack") y el agente te propone una tabla equitativa evitando bloqueos.
+- Quieres definir el **orden de implementación** de las HU (por dependencias, módulo, roadmap).
+- El agente debe **consultarte** sobre nombres de métodos, en qué repos quedarán las HU (front/back), y el diseño de endpoints antes de generar contratos.
+- El agente puede **crear tareas en Redmine** con tu aprobación (`sí`) o mostrarte una tabla de distribución sin crear (`no` / `solo mostrar`).
+- El agente valida que no mezcles el ERP legacy (`sinergiaerp-frontend` + `sinergiaerp-backend-full`) con otros proyectos.
+- El agente pregunta permanente: cuántos developers hay, cuál es el orden, el diseño de endpoints.
+
+### Usa `@flujo-hu` (Flujo HU) cuando:
+- Tienes una **HU individual** y la quieres llevar desde Figma hasta código probado en 8 etapas estructuradas.
+- Necesitas un **proceso paso a paso** con aprobaciones explícetas en las etapas 5, 6 y 7 (contratos, pruebas, implementación).
+- El agente te guía a través de las **8 etapas**: Etapa 0 (preguntas iniciales) hasta Etapa 8 (cierre y matriz de trazabilidad).
+- El agente cruza la HU con diseños Figma (Etapa 1) y valida queries SQL de solo lectura (Etapa 3).
+- El agente verifica listas de elementos, campos nuevos y bloqueantes en cada HU.
+- El agente pregunta en etapas específicas: "¿Tienes base de datos?", "¿Listas definidas?", "¿Contrato de API listo?", "¿Hay casos de prueba?", "¿Se implementa ahora?".
 
 ## Qué trae
 
@@ -15,7 +34,7 @@ Kit-Agentes-Sinergia/
 │  ├─ lider.zip                @lider
 │  ├─ equipo.zip               @dev @qa @uiux @sec
 │  ├─ analista-hu.zip          @hu
-│  ├─ flujo-hu-figma.zip       @flujo
+│  ├─ flujo-hu.zip       @flujo
 │  ├─ auditor.zip              @auditor
 │  └─ registro.zip             @registro
 ├─ dist/                      ← los 7 agentes listos por plataforma (generado por build.py)
@@ -23,9 +42,9 @@ Kit-Agentes-Sinergia/
 │  ├─ codex/skills/           ← copiar a .agents/skills/ del repo
 │  ├─ opencode/skills/        ← copiar a .opencode/skills/ del proyecto
 │  ├─ hermes/skills/          ← copiar a la carpeta de skills de Hermes
-│  └─ contexto/               ← AGENTS.md y CLAUDE.md con las reglas del equipo
+│  └─ contexto/               ← AGENTS.md, CLAUDE.md, REPOSITORIOS.md, repositorios.json, MAPA-ECOSISTEMA.md y mapa-ecosistema.json
 ├─ src/agentes/               ← fuente única de los 7 agentes (SKILL.md + manifest.yaml)
-├─ contratos/                 ← esquema de manifiestos, códigos de salida y herramientas
+├─ contratos/                 ← esquemas, catálogo de repositorios, códigos de salida y herramientas
 ├─ evals/                     ← casos golden de regresión (eval.py + casos/)
 ├─ logs/                      ← telemetría local (telemetry.json)
 ├─ reports/                   ← reportes de build y de evals (markdown)
@@ -46,7 +65,7 @@ Kit-Agentes-Sinergia/
 │  ├─ .env.example             plantilla: cópiala como .env y pon tu API key
 │  ├─ IDS-REDMINE.md           IDs de proyectos, trackers, sprints y actividades
 │  └─ AGENTE-TIEMPOS-REDMINE.md  @tiempos: guía y agente solo de tiempos
-└─ Plan_Sprints.xlsx           Excel del sprint, vacío, con una fila de ejemplo
+└─ plantilla_plan_sprints.xlsx           Excel del sprint, vacío, con una fila de ejemplo
 ```
 
 ## Los agentes
@@ -65,17 +84,29 @@ Orden de coordinación (jerarquía): **@manager** (épica) → **@lider** (HU) �
 
 Reglas que aplican todos: usar los componentes compartidos (`validation-errors`, `app-advanced-products-services-search`, `app-dropdown-list-elements`, `app-modal-third-party-search`), **no usar nunca `*` para marcar campos obligatorios**, poner todos los textos con i18n, escribir las pruebas antes del código y no tocar código fuera de la HU sin aprobación.
 
+**Mapa del ecosistema (21 proyectos):** `contratos/repositorios.json` (URL, stack, alcance en código, ruta, puerto/prefijo, relación y `AGENTS.md` de cada repo; incluye el backend legacy `sinergiaerp-backend-full`) y `contratos/mapa-ecosistema.json` (arquitectura, puertos, RabbitMQ, a dónde apuntar según la funcionalidad, política de selección de repositorios, flujo git y puntos de importancia de la HU por rol; fuente `CONTEXTO-HIS.md`). Copias portable en `dist/contexto/`: `REPOSITORIOS.md`, `repositorios.json`, `MAPA-ECOSISTEMA.md` y `mapa-ecosistema.json`.
+
+**Una HU o épica puede necesitar o afectar más de un proyecto/repositorio.** Antes de tocar código, los agentes arman el mapa de impacto «de dónde y a dónde apuntar» y declaran los repos origen y destino. **ERP Internacional** (`aleerp-frontend-international`) es la versión internacional de **Ale ERP** (`sinergiaerp-frontend`): no son el mismo repo.
+
+- **ERP legacy cerrado:** `sinergiaerp-frontend` + `sinergiaerp-backend-full` son codependientes; no se mezclan con otros proyectos.
+- **ERP internacional:** `aleerp-frontend-international` usa por defecto `aleerp-backend-international` y depende de `his-ms-backend-security`; pregunta si corresponde ese back o un repo más especializado. Nuevas impresiones/exportables en `his-prints-api`.
+- **Ramas antes de tocar código:** pararse en `develop`, actualizarlo, crear rama con prefijo de la épica, nunca commitear directo en `develop`.
+- **Contratos API (back/fullstack):** preguntar si se generan solo en los backs o también en los fronts respectivos con sus ramas.
+- **HU por rol:** back no necesita diseño ni nombres de archivos del front; front no necesita migraciones.
+
+Para ampliar el mapa, edita `contratos/` y corre `npm run build`.
+
 ## Instalación (resumen; el detalle está en `INSTALACION.md`)
 
 ### 1. Las carpetas
-Copia la carpeta `redmine/` y el `Plan_Sprints.xlsx` donde quieras. Los agentes no suponen ninguna ruta: **la primera vez que uses uno, te pregunta las rutas que necesita** y las guarda en su memoria y en `redmine/config-agentes.md`. Son cuatro (los ejemplos son de Windows; en Linux y macOS usa las tuyas):
+Copia la carpeta `redmine/` y el `plantilla_plan_sprints.xlsx` donde quieras. Los agentes no suponen ninguna ruta: **la primera vez que uses uno, te pregunta las rutas que necesita** y las guarda en su memoria y en `redmine/config-agentes.md`. Son cuatro (los ejemplos son de Windows; en Linux y macOS usa las tuyas):
 
 | Ruta | Qué es | Ejemplo |
 |---|---|---|
-| `ALE_ERP` | carpeta `app` del repo frontend de Ale ERP | `D:\Proyectos Sinergia\Ale Erp\Frontend\aleerp-frontend-international\app` |
-| `ALE_HIS` | carpeta raíz de Ale HIS (la que tiene `Backend` y `Frontend`) | `D:\Proyectos Sinergia\Proyecto His` |
+| `ALE_ERP` | carpeta `app` del repo ERP activo (según `REPOSITORIOS.md`: ERP Internacional o Ale ERP) | `D:\Proyectos Sinergia\Ale Erp\Frontend\aleerp-frontend-international\app` |
+| `ALE_HIS` | carpeta raíz del proyecto HIS (la que tiene `frontend/` y `backend/`; no es un repo git) | `D:\Proyectos Sinergia\Proyecto His` |
 | `REDMINE` | carpeta donde copiaste `redmine/` | `D:\Proyectos Sinergia\redmine` |
-| `EXCEL` | tu Excel del sprint | `D:\Proyectos Sinergia\Plan_Sprints.xlsx` |
+| `EXCEL` | tu Excel del sprint | `D:\Proyectos Sinergia\plantilla_plan_sprints.xlsx` |
 
 Si después mueves una carpeta, dile al agente "mi carpeta de Redmine ahora es …" y él actualiza la ruta.
 
@@ -106,7 +137,7 @@ En Claude, abre **Plugins** en la barra lateral (`https://claude.ai/plugins`) �
 
 ### 5. Ajusta lo tuyo
 - **`IDS-REDMINE.md`** (en tu carpeta `redmine`): en "Tareas fijas", pon el número de tu tarea de reuniones del sprint. Cámbialo cada vez que empiece un sprint.
-- **`Plan_Sprints.xlsx`:** borra las filas de ejemplo de Plan y Bitácora. En la hoja Sprints, agrega los sprints que vengan y revisa las horas por día.
+- **`plantilla_plan_sprints.xlsx`:** borra las filas de ejemplo de Plan y Bitácora. En la hoja Sprints, agrega los sprints que vengan y revisa las horas por día.
 - **Backend:** `@hu` asume por defecto que las tareas son de frontend. Si haces backend, díselo en el mensaje (por ejemplo, `@hu 78797 full stack`).
 
 ## Comandos de Redmine
@@ -188,13 +219,13 @@ El kit se construye y se prueba desde la raíz con npm (requiere Node ≥ 20 y P
 
 | Comando | Qué hace |
 |---|---|
-| `npm run build` | Valida los manifiestos contra `contratos/esquema-manifest.json` y construye `dist/` + zips; escribe `logs/telemetry.json` y `reports/build-report.md` |
+| `npm run build` | Valida los manifiestos y el catálogo de repos contra `contratos/` y construye `dist/` + zips; escribe `logs/telemetry.json` y `reports/build-report.md` |
 | `npm run eval` | Corre los 8 casos golden de `evals/casos/` contra `bd.mjs` y escribe `reports/eval-report.md` |
 | `npm run test` | Build + evals en un solo paso |
 | `npm run bootstrap` | `preparar.sh --evals`: instala herramientas faltantes, construye y corre los evals |
 | `./preparar.sh --evals` | Igual que bootstrap, pero solo en Linux/macOS |
 
-- **Contratos** (`contratos/`): esquema de manifiestos, códigos de salida (`codigos.json`: 0 ok · 1 error · 2 falta algo · 3 falta herramienta SQL · 4 falta configurar · 5 no conecta · 6 consulta no permitida) y descripción de las herramientas (`herramientas.json`).
+- **Contratos** (`contratos/`): esquema de manifiestos, catálogo de repositorios (`repositorios.json` + `esquema-repositorios.json`), mapa de ecosistema (`mapa-ecosistema.json`), códigos de salida (`codigos.json`: 0 ok · 1 error · 2 falta algo · 3 falta herramienta SQL · 4 falta configurar · 5 no conecta · 6 consulta no permitida) y descripción de las herramientas (`herramientas.json`).
 - **Telemetría** (`logs/telemetry.json`): registro append-only local de cada build y eval (versión, estado, conteos). Nunca sale del kit.
 - **Reportes** (`reports/`): `build-report.md` y `eval-report.md`, legibles por humanos.
 - **Versión**: semver en el `package.json` raíz (actualmente 1.0.0); cada registro de telemetría lleva la versión con la que se corrió.
@@ -207,3 +238,20 @@ Los evals golden usan los SQL de los POC reales (78796, 78797 y 78607). El caso 
 - Trabaja solo con datos de prueba inventados. Nunca uses datos de pacientes.
 
 Dudas o mejoras: escríbele a Camilo Olea.
+
+
+## Equipo de Análisis y Calidad
+
+El SDK incluye un equipo de análisis y calidad coordinado por @flujo-analista:
+
+- **@flujo-analista**: orquesta el equipo de análisis y QA en paralelo a @manager y @flujo-hu
+- **@preanalisis**: elabora documento de preanálisis
+- **@rfp**: realiza RFP (Request for Proposal)
+- **@diseno**: realiza diseño visual/técnico
+- **@diagrama**: realiza diagramas de flujo
+- **@dbml**: base de datos en DBML
+- **@qa-plan**: elabora planes de pruebas
+- **@qa-auto**: genera scripts de automatización
+- **@qa-integral**: última muralla antes de producción — da el visto bueno o el bloqueo del deploy (cobertura E2E 100% por HU + evidencia en el formato de casos de prueba)
+
+Ver `docs/propuesta-equipo-analisis-calidad.md` para más detalles.

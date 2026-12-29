@@ -1,0 +1,6 @@
+name: qa-auto
+trigger: "@qa-auto"
+level: 2
+role: "generar scripts de automatización"
+category: quality
+tags: ["qa", "automatizacion", "calidad"]

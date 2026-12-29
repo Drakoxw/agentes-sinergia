@@ -22,7 +22,7 @@ Guía para dejar funcionando en tu equipo los agentes `@manager`, `@lider`, `@de
    ├─ LEEME.md              ← qué hace cada agente y cómo se usa
    ├─ agentes\              ← 6 archivos .zip, uno por agente (NO los descomprimas)
    ├─ redmine\              ← herramienta de Redmine
-   └─ Plan_Sprints.xlsx     ← Excel del sprint vacío
+   └─ plantilla_plan_sprints.xlsx     ← Excel del sprint vacío
    ```
 3. **No descomprimas** los `.zip` de la carpeta `agentes\`: se suben a Claude tal cual.
 
@@ -36,7 +36,7 @@ Cada agente es una *skill* de Claude. Hay dos formas de instalarlos; usa la que 
 1. Camilo te comparte las skills desde Claude.
 2. En Claude, abre **Plugins** en la barra lateral (o entra a `https://claude.ai/plugins`).
 3. Busca la sección **"Compartido contigo"** (*Shared with you*).
-4. Las skills compartidas **llegan apagadas**: actívalas una por una (`analista-hu`, `equipo`, `lider`, `manager`, `flujo-hu-figma`, `auditor`, `registro`).
+4. Las skills compartidas **llegan apagadas**: actívalas una por una (`analista-hu`, `equipo`, `lider`, `manager`, `flujo-hu`, `auditor`, `registro`).
 
 ### Opción B — Subirlas tú desde el kit
 1. En Claude, abre **Plugins** en la barra lateral (o entra a `https://claude.ai/plugins`).
@@ -45,7 +45,7 @@ Cada agente es una *skill* de Claude. Hay dos formas de instalarlos; usa la que 
 4. Repite con los otros cinco:
    - `equipo.zip`
    - `lider.zip`
-   - `flujo-hu-figma.zip`
+   - `flujo-hu.zip`
    - `auditor.zip`
    - `registro.zip`
 5. Revisa que las siete queden **activadas**: **Tus plugins** → **Mostrar todo** → filtro **Skills**.
@@ -106,7 +106,7 @@ Copy-Item dist\hermes\skills\* "$env:LOCALAPPDATA\hermes\skills\software-develop
 
 Notas:
 - En Codex (versión ≥0.176) las descripciones se ocultan de la lista por defecto: usa `$nombre` o `/skills` para verlas; si quieres verlas siempre, pon `omit_skill_descriptions = false` en la config.
-- Las reglas del equipo están en `dist/contexto/`: copia `AGENTS.md` a la raíz del repo (Codex, OpenCode y Hermes lo cargan solos) y `CLAUDE.md` si usas Claude Code.
+- Las reglas del equipo y el mapa del ecosistema están en `dist/contexto/`: copia `AGENTS.md` a la raíz del repo (Codex, OpenCode y Hermes lo cargan solos), los cuatro archivos del mapa (`REPOSITORIOS.md` y `repositorios.json` con los 21 proyectos, y `MAPA-ECOSISTEMA.md` y `mapa-ecosistema.json` con arquitectura, alcance, a dónde apuntar, política de selección de repositorios, flujo git y puntos de importancia de la HU por rol) y `CLAUDE.md` si usas Claude Code.
 - En Hermes las descripciones ya vienen cortas y con etiquetas (`metadata.hermes.tags`), así el agente las encuentra por relevancia.
 - La herramienta `redmine/` no cambia: es Node puro y funciona igual en las cuatro plataformas (pasos 3 a 6 de esta guía).
 
@@ -115,7 +115,7 @@ Notas:
 ## Paso 3 · Copia la herramienta de Redmine y el Excel
 
 1. Copia la carpeta `redmine` del kit a donde quieras dejarla, por ejemplo `D:\Proyectos Sinergia\redmine` (Windows) o `~/sinergia/redmine` (Linux y macOS).
-2. Copia `Plan_Sprints.xlsx` donde quieras tenerlo, por ejemplo al lado de esa carpeta. Puedes cambiarle el nombre.
+2. Copia `plantilla_plan_sprints.xlsx` donde quieras tenerlo, por ejemplo al lado de esa carpeta. Puedes cambiarle el nombre.
 3. Abre una terminal en tu carpeta `redmine` y deja que el kit revise e instale lo que falte:
 
    | Sistema | Revisar | Instalar |
@@ -192,7 +192,7 @@ Abre `IDS-REDMINE.md`, de tu carpeta `redmine`, con VS Code o cualquier editor d
    Se abre una página con tus tareas abiertas.
 2. Cada vez que empiece un sprint, agrega ahí la tarea de reuniones del sprint nuevo.
 
-En el Excel `Plan_Sprints.xlsx`:
+En el Excel `plantilla_plan_sprints.xlsx`:
 1. Borra las filas de ejemplo en las hojas **Plan** y **Bitácora**. Dicen "EJEMPLO".
 2. En la hoja **Sprints**, revisa las fechas y las horas por día y agrega los sprints que vienen.
 
@@ -207,7 +207,7 @@ Sin esto, los agentes no pueden leer tu código ni escribir los documentos de la
 1. Abre la **app de escritorio de Claude** e inicia un chat.
 2. En el menú **+** del chat, elige **Agregar carpeta** (*Add folder*).
 3. Agrega estas carpetas (o una carpeta padre que las contenga a todas):
-   - El repo de Ale ERP, por ejemplo `D:\Proyectos Sinergia\Ale Erp\Frontend\aleerp-frontend-international\app`.
+   - El repo ERP activo: **ERP Internacional** (`aleerp-frontend-international`, versión internacional) o **Ale ERP** (`sinergiaerp-frontend`, proyecto base), por ejemplo `D:\Proyectos Sinergia\Ale Erp\Frontend\aleerp-frontend-international\app`. Consulta `REPOSITORIOS.md` para elegir.
    - La carpeta de Ale HIS, por ejemplo `D:\Proyectos Sinergia\Proyecto His`.
    - Tu carpeta `redmine`.
    - La carpeta donde está tu Excel.
@@ -235,10 +235,10 @@ Sin esto, los agentes no pueden leer tu código ni escribir los documentos de la
 
    | Le dices | Ejemplo |
    |---|---|
-   | Carpeta `app` de Ale ERP | `D:\Proyectos Sinergia\Ale Erp\Frontend\aleerp-frontend-international\app` |
+   | Carpeta `app` del repo ERP activo (ERP Internacional o Ale ERP, ver `REPOSITORIOS.md`) | `D:\Proyectos Sinergia\Ale Erp\Frontend\aleerp-frontend-international\app` |
    | Carpeta de Ale HIS | `D:\Proyectos Sinergia\Proyecto His` |
    | Carpeta de Redmine | `D:\Proyectos Sinergia\redmine` |
-   | Excel del sprint | `D:\Proyectos Sinergia\Plan_Sprints.xlsx` |
+   | Excel del sprint | `D:\Proyectos Sinergia\plantilla_plan_sprints.xlsx` |
 
 3. El agente las guarda en su memoria y en `redmine/config-agentes.md`, y te confirma qué guardó. No te las vuelve a pedir.
 4. Si algún día mueves una carpeta, dile por ejemplo: *"mi carpeta de Redmine ahora es E:\trabajo\redmine"*.

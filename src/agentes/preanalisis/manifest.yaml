@@ -1,0 +1,6 @@
+name: preanalisis
+trigger: "@preanalisis"
+level: 2
+role: "elaborar documento de preanálisis"
+category: analysis
+tags: ["preanalisis", "analisis"]

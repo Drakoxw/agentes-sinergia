@@ -1,0 +1,468 @@
+{
+  "fuente": "CONTEXTO-HIS.md",
+  "raiz_proyectos": "/mnt/224EBB614EBB2C83/Proyectos Sinergia/Proyect HIS",
+  "nota": "Mapa de arquitectura y alcance funcional de Tecnologías Sinergia. Una HU o épica puede necesitar o afectar MÁS DE UN proyecto/repositorio: antes de proponer o ejecutar cambios, arma el mapa de impacto (de dónde y a dónde apuntar) con este archivo y contratos/repositorios.json, y confirma en el código qué API consume cada pantalla. Las reglas de código viven en el AGENTS.md de cada repo, no aquí.",
+  "principio_multi_repo": "Una HU o épica puede necesitar o afectar MÁS DE UN proyecto/repositorio; no asumas que toca un solo repo. Trazá el camino completo: pantalla en el shell o microfront -> API (prefijo/puerto) -> microservicio -> base de datos (Liquibase) -> servicios transversales (impresión, archivos) -> librerías compartidas -> mensajería RabbitMQ -> cambios en el shell si se expone/consumen componentes de un microfront. ERP Internacional y ALE HIS se conectan: el frontend ERP consume servicios del HIS.",
+  "arquitectura": {
+    "shell": "his-frontend-v2",
+    "microfronts": [
+      "his-mf-transversales",
+      "his-mf-odontologia",
+      "his-mf-financial"
+    ],
+    "carga_microfronts": "Native Federation (remotos cargados por el shell)",
+    "enrutador": "Traefik (enruta por prefijo y lo elimina antes de llegar al servicio)",
+    "backend": "Microservicios Spring Boot + his-prints-api (NestJS)",
+    "datos": [
+      "PostgreSQL (esquema his)",
+      "RabbitMQ (comunicación entre algunos servicios)",
+      "Redis y Oracle Object Storage (solo his-ms-files)"
+    ],
+    "paquetes_privados": "Nexus (nexus.nuevoerp.co)",
+    "despliegue": "Jenkins y Docker Compose",
+    "frontend_independiente": "aleerp-frontend-international",
+    "frontend_independiente_nota": "El shell HIS no la carga; consume servicios del HIS y un backend ERP propio. Es la versión internacional de Ale ERP",
+    "erp_base": "sinergiaerp-frontend",
+    "erp_base_nota": "Proyecto base/legado de Ale ERP, fuente de referencia para migraciones; no confundir con la versión internacional",
+    "backend_erp": "aleerp-backend-international",
+    "backend_erp_nota": "Laravel 5.7 multi-país: ALEERP Colombia, HIS Colombia, HIS USA; esquemas public y his"
+  },
+  "capas": {
+    "backend": "Java 21 y Spring Boot 4.0.x. Excepción: his-ms-backend-security usa Java 17 y Spring Boot 2.7.18",
+    "impresion": "NestJS 10, TypeORM con SQL directo, pdfmake, exceljs",
+    "frontend": "Angular 20, PrimeNG 20, TailwindCSS 3 (4 en his-mf-librerias), TypeScript 5.9",
+    "paquetes_privados": "Nexus (nexus.nuevoerp.co)",
+    "despliegue": "Jenkins y Docker Compose"
+  },
+  "estructura_repos": {
+    "raiz_no_es_git": "La raíz del proyecto HIS es una carpeta que agrupa proyectos, no un repositorio git",
+    "raiz_codigo": "El código está en la subcarpeta app/ de cada proyecto y los comandos se ejecutan desde ahí",
+    "excepcion_raiz_codigo": "his-ms-backend-liquibase: el pom.xml está en la raíz del repo (sin subcarpeta app/)",
+    "despliegue_por_proyecto": "docker/ y jenkins/, donde existen, contienen el despliegue"
+  },
+  "puertos_y_prefijos": [
+    {
+      "repo": "his-frontend-v2",
+      "puerto": 4200,
+      "prefijo": null
+    },
+    {
+      "repo": "his-mf-transversales",
+      "puerto": 4202,
+      "prefijo": null
+    },
+    {
+      "repo": "his-mf-odontologia",
+      "puerto": 4203,
+      "prefijo": null
+    },
+    {
+      "repo": "his-mf-financial",
+      "puerto": 4204,
+      "prefijo": null
+    },
+    {
+      "repo": "his-mf-librerias",
+      "puerto": 4301,
+      "prefijo": null,
+      "nota": "showcase"
+    },
+    {
+      "repo": "his-ms-backend-admisiones",
+      "puerto": 9002,
+      "prefijo": "/admisiones"
+    },
+    {
+      "repo": "his-ms-backend-agenda",
+      "puerto": 9003,
+      "prefijo": "/agenda"
+    },
+    {
+      "repo": "his-prints-api",
+      "puerto": 9004,
+      "prefijo": "/impresiones"
+    },
+    {
+      "repo": "his-ms-backend-parameter",
+      "puerto": 9006,
+      "prefijo": "/parametros"
+    },
+    {
+      "repo": "his-ms-backend-security",
+      "puerto": 9007,
+      "prefijo": "/security"
+    },
+    {
+      "repo": "his-ms-backend-terceros",
+      "puerto": 9009,
+      "prefijo": "/terceros"
+    },
+    {
+      "repo": "his-ms-odontologia",
+      "puerto": 9011,
+      "prefijo": "/odontologia"
+    },
+    {
+      "repo": "his-ms-transversales",
+      "puerto": 9014,
+      "prefijo": "/transversales"
+    },
+    {
+      "repo": "his-ms-financial",
+      "puerto": 9015,
+      "prefijo": "/financial"
+    },
+    {
+      "repo": "his-ms-files",
+      "puerto": 8080,
+      "prefijo": "/files",
+      "nota": "8080 por defecto; ruta base interna /api/v3/bucket"
+    }
+  ],
+  "rabbitmq": [
+    {
+      "origen": "his-ms-backend-parameter",
+      "destino": "his-ms-backend-terceros",
+      "cola": "rpc.terceros.create-third",
+      "para_que": "Crear un tercero"
+    },
+    {
+      "origen": "his-ms-backend-terceros",
+      "destino": "his-ms-backend-parameter",
+      "cola": "rpc.parameter.list-elements-by-type",
+      "para_que": "Consultar elementos de lista por tipo"
+    },
+    {
+      "origen": "his-ms-odontologia",
+      "destino": "his-ms-transversales",
+      "cola": "sheet-activity-odontogram-list",
+      "para_que": "Consultar actividades de un plan de tratamiento"
+    },
+    {
+      "origen": "his-ms-backend-security",
+      "destino": null,
+      "cola": "third-send-email",
+      "para_que": "Enviar el código MFA por correo (cola configurable; consumidor no localizado)"
+    }
+  ],
+  "rutas_clave": {
+    "rutas_shell": "frontend/his-frontend-v2/app/src/app/app.routes.ts",
+    "pantallas_shell": "frontend/his-frontend-v2/app/src/app/infraestructure/adapter/primary/feature",
+    "llamadas_http_shell": "frontend/his-frontend-v2/app/src/app/infraestructure/adapter/secondary",
+    "urls_remotos_y_apis": "frontend/his-frontend-v2/app/src/environments",
+    "modulos_de_microfront": "frontend/<microfront>/app/src/app/modules",
+    "componentes_expuestos_por_microfront": "frontend/<microfront>/app/federation.config.mjs",
+    "migraciones_y_seeders_his": "backend/his-ms-backend-liquibase/src/main/resources/db/v2/migrations y src/main/resources/db/v2/seeders"
+  },
+  "alcance_funcional": [
+    {
+      "funcionalidad": "Login, usuarios, roles",
+      "frontend": [
+        "his-frontend-v2"
+      ],
+      "backend": [
+        "his-ms-backend-security"
+      ],
+      "transversales": []
+    },
+    {
+      "funcionalidad": "Empresas, sedes, listas, plantillas",
+      "frontend": [
+        "his-frontend-v2"
+      ],
+      "backend": [
+        "his-ms-backend-parameter"
+      ],
+      "transversales": []
+    },
+    {
+      "funcionalidad": "Pacientes y terceros",
+      "frontend": [
+        "his-frontend-v2"
+      ],
+      "backend": [
+        "his-ms-backend-terceros",
+        "his-ms-backend-parameter"
+      ],
+      "transversales": [
+        "his-ms-files"
+      ]
+    },
+    {
+      "funcionalidad": "Citas y agenda",
+      "frontend": [
+        "his-frontend-v2"
+      ],
+      "backend": [
+        "his-ms-backend-agenda"
+      ],
+      "transversales": [
+        "his-ms-backend-terceros"
+      ]
+    },
+    {
+      "funcionalidad": "Admisiones",
+      "frontend": [
+        "his-frontend-v2"
+      ],
+      "backend": [
+        "his-ms-backend-admisiones"
+      ],
+      "transversales": [
+        "his-ms-backend-terceros"
+      ]
+    },
+    {
+      "funcionalidad": "Registro clínico compartido",
+      "frontend": [
+        "his-mf-transversales"
+      ],
+      "backend": [
+        "his-ms-transversales",
+        "his-ms-backend-admisiones"
+      ],
+      "transversales": [
+        "his-ms-library",
+        "his-prints-api"
+      ]
+    },
+    {
+      "funcionalidad": "Odontología",
+      "frontend": [
+        "his-mf-odontologia"
+      ],
+      "backend": [
+        "his-ms-odontologia"
+      ],
+      "transversales": [
+        "his-ms-library",
+        "his-ms-transversales",
+        "his-prints-api"
+      ]
+    },
+    {
+      "funcionalidad": "Ventas y reportes financieros",
+      "frontend": [
+        "his-mf-financial"
+      ],
+      "backend": [
+        "his-ms-financial"
+      ],
+      "transversales": [
+        "his-prints-api",
+        "his-ms-backend-parameter"
+      ]
+    },
+    {
+      "funcionalidad": "PDF, Excel, CSV",
+      "frontend": [],
+      "backend": [
+        "his-prints-api"
+      ],
+      "transversales": [],
+      "nota": "Utilizado por cualquier frontend; endpoints /print y /export"
+    },
+    {
+      "funcionalidad": "Archivos adjuntos",
+      "frontend": [],
+      "backend": [
+        "his-ms-files"
+      ],
+      "transversales": [],
+      "nota": "Utilizado por cualquier frontend; Oracle Object Storage + Redis"
+    },
+    {
+      "funcionalidad": "Cambios de tablas o datos semilla",
+      "frontend": [],
+      "backend": [
+        "his-ms-backend-liquibase"
+      ],
+      "transversales": [],
+      "nota": "No aplica frontend; los cambios de esquema de HIS van en Liquibase"
+    },
+    {
+      "funcionalidad": "Facturación, contabilidad, inventario, nómina, tesorería, cartera, compras, talento humano (ERP)",
+      "frontend": [
+        "aleerp-frontend-international"
+      ],
+      "backend": [
+        "aleerp-backend-international"
+      ],
+      "transversales": [
+        "his-ms-backend-security"
+      ],
+      "nota": "El frontend ERP es independiente del shell HIS; por defecto usa `aleerp-backend-international`, pero se debe preguntar si corresponde ese backend o un repo más especializado. Las HU de facturación en Redmine pueden estar en ALE HIS (117) aunque el código esté en el ERP."
+    },
+    {
+      "funcionalidad": "Componentes UI y utilidades compartidas de HIS",
+      "frontend": [
+        "his-mf-librerias"
+      ],
+      "backend": [
+        "his-ms-library"
+      ],
+      "transversales": [],
+      "nota": "Exclusivas de HIS: prohibidas en migración de ERP viejo a nuevo y en el ERP legacy."
+    },
+    {
+      "funcionalidad": "Impresiones y exportables del ERP internacional",
+      "frontend": [
+        "aleerp-frontend-international"
+      ],
+      "backend": [
+        "aleerp-backend-international"
+      ],
+      "transversales": [
+        "his-prints-api"
+      ],
+      "nota": "Hoy se generan desde aleerp-backend-international. Las nuevas se hacen en his-prints-api; progresivamente se migrarán todas a his-prints-api."
+    },
+    {
+      "funcionalidad": "ERP legacy (Ale ERP base)",
+      "frontend": [
+        "sinergiaerp-frontend"
+      ],
+      "backend": [
+        "sinergiaerp-backend-full"
+      ],
+      "transversales": [],
+      "nota": "Codependientes: no usar otros proyectos ni repositorios HIS en una HU legacy."
+    }
+  ],
+  "reglas_agente": [
+    "Antes de modificar un proyecto, lee su guía en app/ si existe (AGENTS.md o CLAUDE.md); la columna Contexto de REPOSITORIOS.md indica cuál.",
+    "En los servicios con paquete v2, revisa ahí primero. En Agenda, v2 es el código activo y el resto es legado.",
+    "Los cambios de esquema de base de datos de HIS van en his-ms-backend-liquibase.",
+    "Si cambias un componente expuesto por un microfront, revisa también cómo lo carga el shell (federation.config.mjs y app.routes.ts).",
+    "No copies valores de .env, secrets.ts ni credenciales en respuestas o documentos.",
+    "Los README de algunos proyectos son plantillas o están desactualizados. Ante una diferencia, prevalece el código.",
+    "Legacy de ERP (`sinergiaerp-frontend` + `sinergiaerp-backend-full`) son codependientes: no mezclar con otros proyectos.",
+    "ERP internacional: backend principal `aleerp-backend-international`, depende de `his-ms-backend-security`; nuevas impresiones/exportables en `his-prints-api` y migrar las actuales. Preguntar si se usa el back por defecto o el repo más especializado.",
+    "Antes de tocar código, actualizar `develop` y crear rama desde `develop` con prefijo de la épica; los demás desarrolladores crean sus ramas desde ahí.",
+    "Al generar contratos API (back o full stack), preguntar si se crean también en los fronts correspondientes con sus ramas o solo en los backs.",
+    "Usar de la HU solo la información relevante al rol: back no necesita diseño ni nombres de archivos del front; front no necesita migraciones."
+  ],
+  "carpetas_ignorar": [
+    "backend/docRabbit/",
+    "agentes-sinergia/",
+    "backup-db/",
+    "frontend/_BASURA_his-frontend-v2/",
+    "node_modules/",
+    "dist/",
+    "target/",
+    ".angular/"
+  ],
+  "puntos_sin_confirmar": [
+    "Los frontends configuran los prefijos /listas, /sedes e /inventario, pero no hay un microservicio con esos nombres en la carpeta del proyecto.",
+    "his-ms-transversales y his-ms-odontologia tienen clientes RabbitMQ para las colas headquarter-* y list-autocomplete, pero no se encontró quién las atiende.",
+    "his-ms-transversales incluye dependencias y código de Kafka; el productor de sedes está deshabilitado.",
+    "La URL de CodeCommit de los proyectos con url=null en repositorios.json aún no está confirmada: verificarla en CodeCommit antes de usarla.",
+    "Formato exacto del prefijo de ramas por épica y URL de CodeCommit de `sinergiaerp-backend-full` (citado en Jenkinsfile/Dockerfile de aleerp-backend-international)."
+  ],
+  "politica_seleccion_repos": {
+    "legacy_erp": {
+      "repos": [
+        "sinergiaerp-frontend",
+        "sinergiaerp-backend-full"
+      ],
+      "regla": "Son codependientes: siempre se analizan y modifican juntos. Para una HU o épica del ERP legacy NO se deben usar otros proyectos (ni ERP internacional, ni repos HIS, ni his-prints-api, ni librerías compartidas).",
+      "si_la_hu_pide_algo_de_otros_proyectos": "Preguntar al usuario si en realidad corresponde al ERP internacional o a HIS antes de incluir cualquier otro repo."
+    },
+    "erp_internacional": {
+      "frontend": "aleerp-frontend-international",
+      "backend_principal": "aleerp-backend-international",
+      "dependencias": [
+        "his-ms-backend-security"
+      ],
+      "impresiones": {
+        "backend_actual": "aleerp-backend-international",
+        "destino": "his-prints-api",
+        "estado_actual": "Las impresiones y exportables del ERP internacional se generan hoy desde `aleerp-backend-international`.",
+        "destino_nuevas": "Las nuevas impresiones y exportables deben planearse en `his-prints-api`.",
+        "migracion": "Está previsto migrar progresivamente todas las impresiones y exportables del ERP internacional a `his-prints-api`."
+      },
+      "regla_seleccion_backend": "Por defecto `aleerp-frontend-international` usa `aleerp-backend-international`, pero ANTES de implementar pregunta al usuario si debe usar ese backend o el repositorio más especializado (por ejemplo `his-prints-api` para impresión/exportación, `his-ms-backend-security` para autenticación, u otro microservicio HIS).",
+      "nuevas_hu_con_his": "Las nuevas HU que tengan que ver con HIS pueden usar los demás repositorios del ecosistema (shell, microfronts, microservicios, librerías, soporte)."
+    }
+  },
+  "flujo_git": {
+    "antes_de_tocar_codigo": true,
+    "aplica_a": "Todo agente que vaya a modificar código (front, back, full stack, QA, UI/UX, seguridad, @flujo en etapas de código).",
+    "rama_base": "develop",
+    "pasos": [
+      "1. Pararse en `develop` y actualizarla (`git checkout develop` + `git pull`) antes de crear cualquier rama.",
+      "2. Crear una rama nueva a partir de `develop` usando como prefijo la épica (por ejemplo `<id-epica>/<slug-o-HU>`); confirmar con el usuario el nombre exacto si no está definido.",
+      "3. Esa rama de épica es el punto de partida: los otros desarrolladores crean sus ramas a partir de ella o trabajan directamente sobre ella.",
+      "4. No tocar una línea de código ni generar archivos de contrato antes de haber creado/actualizado la rama; nunca commitear directo en `develop`."
+    ],
+    "contratos_api": "Cuando back o full stack genere contratos API, preguntar explícitamente si los genera solo en el/los repositorio(s) de backend o también en los respectivos repositorios de frontend, creando para cada front su rama desde `develop` (con prefijo de la épica, o desde la rama de épica ya creada)."
+  },
+  "informacion_por_rol": {
+    "back": {
+      "necesita": [
+        "contratos/endpoints API",
+        "entidades y migraciones de BD",
+        "reglas de negocio y criterios de aceptación",
+        "autenticación/permisos y colas si aplica"
+      ],
+      "no_necesita": [
+        "info de diseño visual",
+        "nombres de archivos ni estructura interna del front"
+      ]
+    },
+    "front": {
+      "necesita": [
+        "diseño Figma y componentes",
+        "contrato API de dónde consume datos",
+        "i18n, estados de UI y criterios de aceptación"
+      ],
+      "no_necesita": [
+        "detalles de migraciones de BD",
+        "SQL ni estructura interna del back"
+      ]
+    },
+    "fullstack": {
+      "necesita": [
+        "todo lo de front y back: diseño, contratos API, reglas de negocio, migraciones, permisos"
+      ],
+      "no_necesita": []
+    },
+    "qa": {
+      "necesita": [
+        "criterios de aceptación",
+        "contratos API y flujos a probar"
+      ],
+      "no_necesita": [
+        "detalles de diseño interno",
+        "migraciones salvo validación de datos"
+      ]
+    },
+    "uiux": {
+      "necesita": [
+        "diseño Figma",
+        "componentes y estados de UI"
+      ],
+      "no_necesita": [
+        "migraciones ni contratos de BD"
+      ]
+    },
+    "sec": {
+      "necesita": [
+        "autenticación, roles/permisos y datos sensibles"
+      ],
+      "no_necesita": [
+        "detalles de diseño visual ni migraciones"
+      ]
+    },
+    "analisis_y_coordinacion": {
+      "necesita": [
+        "HU completa de Redmine y alcance multi-repo",
+        "criterios de aceptación",
+        "epic y todos los repos impactados"
+      ],
+      "no_necesita": [
+        "detalles de implementación internos de cada capa"
+      ]
+    }
+  }
+}

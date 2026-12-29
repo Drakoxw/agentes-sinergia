@@ -18,7 +18,9 @@ import datetime
 
 SF = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, SF)
-from src.esquema import validar_manifest, validar_frontmatter, cargar_esquema
+from src.esquema import (validar_manifest, validar_frontmatter, cargar_esquema,
+                         cargar_repositorios, validar_repositorios,
+                         cargar_mapa_ecosistema, validar_mapa_ecosistema)
 from src.telemetria import registrar
 
 SRC = os.path.join(SF, 'src', 'agentes')
@@ -187,6 +189,244 @@ def validar_todo():
     return errores
 
 
+def relacion_str(repo):
+    """Describe la relación de un repo con el resto del ecosistema."""
+    rel = repo.get('relacion') or {}
+    tipo = rel.get('tipo', '')
+    if 'repo' in rel:
+        return f"{tipo}: `{rel['repo']}`"
+    if 'ecosistema' in rel:
+        return f"{tipo}: {rel['ecosistema']}"
+    return tipo
+
+
+def url_str(repo):
+    """URL del repo o aviso cuando aún no está confirmada."""
+    return repo.get('url') or '— (URL por confirmar)'
+
+
+def tabla_repositorios(catalogo, detallada=False):
+    """Tabla markdown del catálogo de repositorios."""
+    if detallada:
+        lineas = [
+            '| Repo | Nombre | Tipo | Ecosistema | Ruta | Stack | Alcance | URL | Relación | Contexto |',
+            '|---|---|---|---|---|---|---|---|---|---|'
+        ]
+        for r in catalogo['repositorios']:
+            ctx = f"`{r['contexto']}`" if r.get('contexto') else '— (sin AGENTS.md)'
+            lineas.append(
+                f"| `{r['id']}` | {r['nombre']} | {r['tipo']} | {r['ecosistema']} | `{r.get('ruta', '')}` | "
+                f"{r['stack']} | {', '.join(r.get('alcance', []))} | {url_str(r)} | "
+                f"{relacion_str(r)} | {ctx} |"
+            )
+    else:
+        lineas = ['| Repo | Nombre | Tipo | Ecosistema | Alcance |', '|---|---|---|---|---|']
+        for r in catalogo['repositorios']:
+            lineas.append(
+                f"| `{r['id']}` | {r['nombre']} | {r['tipo']} | {r['ecosistema']} | "
+                f"{', '.join(r.get('alcance', [])[:4])} |"
+            )
+    return '\n'.join(lineas) + '\n'
+
+
+def seccion_repositorios(catalogo, mapa=None):
+    """Sección breve de selección de repo para AGENTS.md / CLAUDE.md."""
+    texto = (
+        '## Repositorios y alcance del ecosistema\n\n'
+        'Fuentes de verdad: `contratos/repositorios.json` y `contratos/mapa-ecosistema.json` '
+        '(copias portables: `REPOSITORIOS.md`, `repositorios.json`, `MAPA-ECOSISTEMA.md`, '
+        '`mapa-ecosistema.json`, generados por `build.py`).\n\n'
+        '**Una HU o épica puede necesitar o afectar más de un proyecto/repositorio.** '
+        'Antes de actuar, arma el mapa de impacto con `MAPA-ECOSISTEMA.md`: de dónde sale la '
+        'funcionalidad (pantalla / prefijo / servicio / tabla) y a dónde apunta en cada capa. '
+        '**ERP Internacional** (`aleerp-frontend-international`) es la versión internacional de '
+        '**Ale ERP** (`sinergiaerp-frontend`); no los confundas.\n\n'
+        + tabla_repositorios(catalogo) + '\n'
+        'Confirma el repo de la HU y los repos impactados (si no está claro, pregunta) y lee el '
+        '`AGENTS.md` indicado en el catálogo: las reglas de código viven en cada repo, no aquí.\n'
+    )
+    if mapa:
+        pol = mapa.get('politica_seleccion_repos', {})
+        legacy = pol.get('legacy_erp', {})
+        intl = pol.get('erp_internacional', {})
+        texto += '\n### Política de selección de repositorios\n\n'
+        texto += f"- **Legacy ERP** ({', '.join('`'+r+'`' for r in legacy.get('repos', []))}): codependientes; **no usar otros proyectos**.\n"
+        texto += (f"- **ERP internacional**: `{intl.get('frontend')}` → por defecto `{intl.get('backend_principal')}` "
+                  f"y depende de {', '.join('`'+r+'`' for r in intl.get('dependencias', []))}. "
+                  "Preguntar si se usa el back por defecto o el repo más especializado; nuevas impresiones/exportables en "
+                  f"`{intl.get('impresiones', {}).get('destino')}` (migración progresiva desde `{intl.get('impresiones', {}).get('backend_actual')}`).\n")
+        texto += "- Las nuevas HU con alcance HIS pueden usar los demás repositorios del ecosistema.\n"
+        texto += '\n### Antes de tocar código (ramas y contratos API)\n\n'
+        texto += (f"Actualizar `{mapa['flujo_git']['rama_base']}` y crear una rama nueva desde ella con **prefijo de la épica** "
+                  "(los demás desarrolladores crean sus ramas desde ahí). Al generar contratos API (back/full stack), "
+                  "preguntar si se crean solo en los backs o también en los fronts respectivos con sus ramas.\n")
+        texto += '\n### A dónde apuntar según la funcionalidad\n\n'
+        texto += tabla_alcance(mapa) + '\n'
+        texto += ('**Info de la HU por rol:** back no necesita diseño ni nombres de archivos del front; '
+                  'front no necesita migraciones de BD. Ver `MAPA-ECOSISTEMA.md`.\n')
+    return texto
+
+
+def tabla_alcance(mapa):
+    """Tabla de alcance funcional -> repos del mapa de ecosistema."""
+    lineas = ['| Funcionalidad | Frontend | Backend principal | Otros / transversales |',
+              '|---|---|---|---|']
+    for entry in mapa['alcance_funcional']:
+        fmt = lambda key: ', '.join(f"`{r}`" for r in entry.get(key, [])) or '—'
+        lineas.append(f"| {entry['funcionalidad']} | {fmt('frontend')} | {fmt('backend')} | {fmt('transversales')} |")
+    return '\n'.join(lineas) + '\n'
+
+
+def escribir_contexto_repositorios(contexto_dir, catalogo):
+    """Genera REPOSITORIOS.md y repositorios.json en dist/contexto/."""
+    md = '# Repositorios del ecosistema Sinergia\n\n'
+    md += 'Generado desde `contratos/repositorios.json` por `build.py`.\n\n'
+    md += f"URL base: `{catalogo['url_base']}`\n\n"
+    md += tabla_repositorios(catalogo, detallada=True)
+    md += '\n## Cómo elegir los repos (una HU puede tocar varios)\n\n'
+    md += (
+        '- **ERP Internacional** (`aleerp-frontend-international`) es la versión internacional del proyecto **Ale ERP** (`sinergiaerp-frontend`). '
+        'No son el mismo repo: confirma cuál corresponde a la HU antes de tocar código.\n'
+        '- El backend de ERP Internacional es `aleerp-backend-international` (Laravel multi-país, esquemas `public` + `his`).\n'
+        '- ALE HIS se compone de un shell (`his-frontend-v2`), microfronts (`his-mf-*`), microservicios (`his-ms-*`), '
+        'API de impresión (`his-prints-api`) y soporte (`his-ms-backend-liquibase`, `his-ms-library`).\n'
+        '- `url: null` indica que la URL de CodeCommit aún no está confirmada: verifícala en CodeCommit (referencia: `url_base` + `id`).\n'
+        '- La columna **Contexto** apunta al `AGENTS.md` del repo elegido: ahí están las reglas de código. '
+        'Si no existe (`—`), pide al desarrollador las convenciones o consulta el código y su `README.md`.\n'
+        '- `ruta` orienta sobre la ubicación dentro de la raíz del ecosistema; las rutas locales las configura '
+        'cada desarrollador en `redmine/config-agentes.md`.\n'
+        '- **Legacy ERP** (`sinergiaerp-frontend` + `sinergiaerp-backend-full`) son codependientes: no se mezclan con otros proyectos.\n'
+        '- **ERP internacional**: por defecto `aleerp-frontend-international` usa `aleerp-backend-international` y depende de `his-ms-backend-security`; '
+        'pregunta siempre si corresponde ese back o un repo más especializado. Nuevas impresiones/exportables en `his-prints-api` '
+        '(migración progresiva desde el back internacional).\n'
+        '- Para decidir **de dónde y a dónde apuntar**, ramas y contratos API, consulta `MAPA-ECOSISTEMA.md`.\n'
+    )
+    md_path = os.path.join(contexto_dir, 'REPOSITORIOS.md')
+    with open(md_path, 'w', encoding='utf-8') as f:
+        f.write(md)
+    print(f'✓ {md_path}')
+
+    json_path = os.path.join(contexto_dir, 'repositorios.json')
+    with open(json_path, 'w', encoding='utf-8') as f:
+        json.dump(catalogo, f, ensure_ascii=False, indent=2)
+        f.write('\n')
+    print(f'✓ {json_path}')
+    return md_path
+
+
+def escribir_contexto_mapa(contexto_dir, mapa):
+    """Genera MAPA-ECOSISTEMA.md y mapa-ecosistema.json en dist/contexto/."""
+    md = '# Mapa del ecosistema Sinergia (arquitectura y alcance)\n\n'
+    md += 'Generado desde `contratos/mapa-ecosistema.json` (fuente: `CONTEXTO-HIS.md`) por `build.py`.\n\n'
+    md += f"**Multi-repo:** {mapa['principio_multi_repo']}\n\n"
+    md += f"Raíz de proyectos (referencia): `{mapa['raiz_proyectos']}`\n\n"
+
+    md += '## Arquitectura\n\n```\nNavegador\n'
+    md += f"  └─ {mapa['arquitectura']['shell']} (shell Angular)\n"
+    for i, mf in enumerate(mapa['arquitectura']['microfronts']):
+        ramas = ['├─' if i < len(mapa['arquitectura']['microfronts']) - 1 else '└─']
+        md += f"       {ramas[0]} {mf}   (remoto Native Federation)\n"
+    md += '            │  HTTP\n            ▼\n'
+    md += f"       {mapa['arquitectura']['enrutador']}\n            ▼\n"
+    md += f"       {mapa['arquitectura']['backend']}\n"
+    for dato in mapa['arquitectura']['datos']:
+        md += f"            ├─ {dato}\n"
+    md += '```\n\n'
+    md += f"- Frontend ERP independiente: `{mapa['arquitectura']['frontend_independiente']}` — {mapa['arquitectura']['frontend_independiente_nota']}\n"
+    if mapa['arquitectura'].get('erp_base'):
+        md += f"- ERP base: `{mapa['arquitectura']['erp_base']}` — {mapa['arquitectura'].get('erp_base_nota', '')}\n"
+    md += f"- Backend ERP: `{mapa['arquitectura']['backend_erp']}` — {mapa['arquitectura']['backend_erp_nota']}\n\n"
+
+    md += '## Capas y estructura\n\n'
+    for k, v in mapa['capas'].items():
+        md += f'- **{k}**: {v}\n'
+    md += '\n'
+    for k, v in mapa['estructura_repos'].items():
+        md += f'- **{k}**: {v}\n'
+    md += '\n'
+
+    pol = mapa['politica_seleccion_repos']
+    legacy = pol['legacy_erp']
+    intl = pol['erp_internacional']
+    imp = intl['impresiones']
+    md += '## Política de selección de repositorios\n\n'
+    md += '### ERP legacy (cerrado)\n\n'
+    md += (f"- Repos codependientes: {', '.join('`'+r+'`' for r in legacy['repos'])}.\n"
+           f"- {legacy['regla']}\n"
+           f"- {legacy['si_la_hu_pide_algo_de_otros_proyectos']}\n\n")
+    md += '### ERP internacional\n\n'
+    md += (f"- Frontend: `{intl['frontend']}`. Backend principal por defecto: `{intl['backend_principal']}`.\n"
+           f"- Dependencias: {', '.join('`'+r+'`' for r in intl['dependencias'])}.\n"
+           f"- Impresiones: hoy en `{imp['backend_actual']}`; nuevas en `{imp['destino']}`; {imp['migracion']}\n"
+           f"- **Pregunta obligatoria:** {intl['regla_seleccion_backend']}\n"
+           f"- {intl['nuevas_hu_con_his']}\n\n")
+
+    flujo = mapa['flujo_git']
+    md += '## Flujo git antes de tocar código\n\n'
+    md += f"**Aplica a:** {flujo['aplica_a']}\n\n"
+    for paso in flujo['pasos']:
+        md += f'- {paso}\n'
+    md += f"\n**Contratos API:** {flujo['contratos_api']}\n\n"
+
+    md += '## Información de la HU según el rol\n\n'
+    md += '| Rol | Necesita de la HU | NO necesita |\n|---|---|---|\n'
+    for rol, info in mapa['informacion_por_rol'].items():
+        md += f"| **{rol}** | {', '.join(info['necesita'])} | {', '.join(info['no_necesita']) or '—'} |\n"
+    md += '\n'
+
+    md += '## A dónde apuntar según la funcionalidad\n\n'
+    md += ('Guía inicial: confirma en el código qué API consume cada pantalla. '
+           'Esta tabla no sustituye el mapa de impacto de la HU.\n\n')
+    md += tabla_alcance(mapa) + '\n'
+    for entry in mapa['alcance_funcional']:
+        if entry.get('nota'):
+            md += f"- **{entry['funcionalidad']}**: {entry['nota']}\n"
+    md += '\n'
+
+    md += '## Puertos y prefijos\n\n'
+    md += '| Repo | Puerto | Prefijo | Nota |\n|---|---|---|---|\n'
+    for f in mapa['puertos_y_prefijos']:
+        md += f"| `{f['repo']}` | {f.get('puerto', '—')} | {f.get('prefijo') or '—'} | {f.get('nota', '')} |\n"
+    md += '\n'
+
+    md += '## Comunicación por RabbitMQ\n\n'
+    md += '| Origen | Destino | Cola | Para qué |\n|---|---|---|---|\n'
+    for c in mapa['rabbitmq']:
+        md += f"| `{c['origen']}` | {f"`{c['destino']}`" if c.get('destino') else 'Consumidor no localizado'} | `{c['cola']}` | {c['para_que']} |\n"
+    md += '\n'
+
+    md += '## Dónde buscar en el código\n\n'
+    for k, v in mapa['rutas_clave'].items():
+        md += f'- **{k}**: `{v}`\n'
+    md += '\n'
+
+    md += '## Reglas para el agente\n\n'
+    for i, regla in enumerate(mapa['reglas_agente'], 1):
+        md += f'{i}. {regla}\n'
+    md += '\n'
+
+    md += '## Carpetas a ignorar\n\n'
+    for carpeta in mapa['carpetas_ignorar']:
+        md += f'- `{carpeta}`\n'
+    md += '\n'
+
+    md += '## Puntos sin confirmar\n\n'
+    for punto in mapa['puntos_sin_confirmar']:
+        md += f'- {punto}\n'
+
+    md_path = os.path.join(contexto_dir, 'MAPA-ECOSISTEMA.md')
+    with open(md_path, 'w', encoding='utf-8') as f:
+        f.write(md)
+    print(f'✓ {md_path}')
+
+    json_path = os.path.join(contexto_dir, 'mapa-ecosistema.json')
+    with open(json_path, 'w', encoding='utf-8') as f:
+        json.dump(mapa, f, ensure_ascii=False, indent=2)
+        f.write('\n')
+    print(f'✓ {json_path}')
+    return md_path
+
+
 def main():
     print('=== Build SDK Sinergia ===')
     version = cargar_version()
@@ -195,8 +435,14 @@ def main():
     print(f'Dist: {DIST}')
     print()
 
-    # Validar esquemas antes de construir
+    # Validar esquemas, catálogo de repositorios y mapa de ecosistema antes de construir
     errores = validar_todo()
+    catalogo = cargar_repositorios()
+    mapa = cargar_mapa_ecosistema()
+    for e in validar_repositorios(catalogo):
+        errores.append(('repositorios.json', e))
+    for e in validar_mapa_ecosistema(mapa, catalogo):
+        errores.append(('mapa-ecosistema.json', e))
     if errores:
         print('ERRORES de esquema:')
         for agente, e in errores:
@@ -205,7 +451,8 @@ def main():
         sys.exit(1)
 
     agents = [a for a in sorted(os.listdir(SRC)) if os.path.isdir(os.path.join(SRC, a))]
-    print(f'✓ Esquemas validados ({len(agents)} agentes)')
+    print(f'✓ Esquemas validados ({len(agents)} agentes, {len(catalogo["repositorios"])} repositorios, '
+          f'{len(mapa["alcance_funcional"])} áreas funcionales)')
     print()
 
     # Construir todos los agentes
@@ -251,7 +498,8 @@ def main():
     agents_md += '1. **@manager** (orquestrador): mapea y valida la épica, coordina al resto.\n'
     agents_md += '2. **@lider** (management): ejecuta el flujo fase por fase sobre una HU.\n'
     agents_md += '3. **@equipo** (execution): @dev/@qa/@uiux/@sec ejecutan tareas.\n'
-    agents_md += '4. **Transversales**: @hu/@flujo (análisis), @auditor (calidad), @registro (soporte).\n'
+    agents_md += '4. **Transversales**: @hu/@flujo (análisis), @auditor (calidad), @registro (soporte).\n\n'
+    agents_md += seccion_repositorios(catalogo, mapa)
 
     agents_md_path = os.path.join(contexto_dir, 'AGENTS.md')
     with open(agents_md_path, 'w', encoding='utf-8') as f:
@@ -265,14 +513,22 @@ def main():
         f.write(claude_md)
     print(f'✓ {claude_md_path}')
 
+    # Contexto portable de repositorios y mapa de ecosistema
+    escribir_contexto_repositorios(contexto_dir, catalogo)
+    escribir_contexto_mapa(contexto_dir, mapa)
+
     # Telemetría + reporte de build
     registrar('build', {'version': version, 'estado': 'ok',
-                        'agentes': len(agents), 'variantes': len(VARIANTS)})
+                        'agentes': len(agents), 'variantes': len(VARIANTS),
+                        'repositorios': len(catalogo['repositorios']),
+                        'areas_funcionales': len(mapa['alcance_funcional'])})
     os.makedirs(REPORTS, exist_ok=True)
     lineas = ['# Reporte de build\n\n']
     lineas.append(f'Fecha: {datetime.datetime.now().strftime("%Y-%m-%d %H:%M")}\n')
     lineas.append(f'Versión: {version}\n')
     lineas.append(f'Agentes: {len(agents)}\n')
+    lineas.append(f'Repositorios: {len(catalogo["repositorios"])}\n')
+    lineas.append(f'Áreas funcionales mapeadas: {len(mapa["alcance_funcional"])}\n')
     lineas.append(f'Variantes: {", ".join(VARIANTS)}\n\n')
     lineas.append('| Agente | Nivel | Trigger | Rol |\n|---|---|---|---|\n')
     for h in hierarchy:

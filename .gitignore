@@ -9,3 +9,5 @@ redmine/panel-datos.json
 redmine/config-agentes.md
 /dist/
 /agentes/
+/temp/*
+!/temp/.gitkeep

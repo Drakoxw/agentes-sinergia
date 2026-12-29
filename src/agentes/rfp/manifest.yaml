@@ -1,0 +1,6 @@
+name: rfp
+trigger: "@rfp"
+level: 2
+role: "realizar RFP"
+category: analysis
+tags: ["rfp", "analisis"]

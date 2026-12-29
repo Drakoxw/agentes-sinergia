@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""Llena el formato de casos de prueba y evidencia por HU.
+
+Sigue el formato ya establecido en la plantilla `docs/plantillas/plantilla_casos_de_uso_y_prueba.xlsx`.
+El agente @qa-integral usa esta herramienta para generar, por cada HU, los
+casos de prueba (CP-NNN) y las evidencias (capturas) antes del visto bueno de
+deploy a producción.
+
+Uso:
+  python src/qa/llenar_evidencia.py --hu 66612 --casos casos.json [--salida archivo.xlsx]
+
+`casos.json` es una lista de casos:
+  [
+    {
+      "id": "CP-001",
+      "nombre": "Validación de consecutivo incremental",
+      "caso_uso": "US-66612",              (opcional)
+      "prioridad": "Alta",                 (Alta/Media/Baja)
+      "precondiciones": "- Usuario con permisos ...",
+      "pasos": "1. ...\n2. ...",
+      "esperado": "...",
+      "obtenido": "...",
+      "estado": "PASO",                    (PASO/FALLO)
+      "evidencia": ["captura1.png", ...]   (opcional; rutas a capturas)
+    },
+    ...
+  ]
+
+Hojas generadas:
+  - "Casos de pruebas": encabezado + filas de CP (9 columnas: ID, nombre, caso
+    de uso asociado, prioridad, precondiciones, pasos, resultado esperado,
+    resultado obtenido, PASO/FALLO).
+  - "Evidencia": cada caso enlaza su ID/Nombre por fórmula
+    (='Casos de pruebas'!A<n> / !B<n>); las capturas se pegan en filas con
+    B:Z combinado (una fila por captura).
+
+Códigos de salida: 0 ok · 1 error de uso · 2 falta algo (archivo, caso o imagen).
+"""
+import argparse
+import json
+import os
+import sys
+
+from openpyxl import Workbook
+from openpyxl.drawing.image import Image as XLImage
+from openpyxl.styles import Alignment, Font
+
+# Anchos de columna tomados de la plantilla plantilla_casos_de_uso_y_prueba.xlsx
+ANCHOS_CP = {'A': 6.63, 'B': 19.5, 'C': 6.25, 'D': 8.0, 'E': 37.0,
+             'F': 38.0, 'G': 31.38, 'H': 35.63, 'I': 11.13}
+ENCABEZADOS_CP = ['ID', 'Nombre del Caso de Prueba', 'Caso de Uso Asociado',
+                  'Prioridad', 'Precondiciones', 'Pasos de Prueba',
+                  'Resultado esperado', 'Resultado Obtenido', 'PASO/FALLO']
+CAMPOS_REQUERIDOS = ['id', 'nombre', 'prioridad', 'precondiciones', 'pasos',
+                     'esperado', 'obtenido', 'estado']
+ESTADOS_VALIDOS = {'PASO', 'FALLO'}
+PRIORIDADES_VALIDAS = {'Alta', 'Media', 'Baja'}
+ALTURA_EVIDENCIA = 150  # puntos de alto de la fila de evidencia (una captura)
+
+
+def validar_casos(casos):
+    """Devuelve lista de errores de los casos (vacía = todo válido)."""
+    errores = []
+    for i, caso in enumerate(casos):
+        if not isinstance(caso, dict):
+            errores.append(f"caso[{i}] debe ser un objeto")
+            continue
+        for campo in CAMPOS_REQUERIDOS:
+            if not caso.get(campo):
+                errores.append(f"caso[{i}] falta el campo '{campo}'")
+        estado = caso.get('estado', '')
+        if estado and estado not in ESTADOS_VALIDOS:
+            errores.append(f"caso[{i}] estado '{estado}' no es PASO/FALLO")
+        prioridad = caso.get('prioridad', '')
+        if prioridad and prioridad not in PRIORIDADES_VALIDAS:
+            errores.append(f"caso[{i}] prioridad '{prioridad}' no es Alta/Media/Baja")
+        for img in caso.get('evidencia', []) or []:
+            if not os.path.isfile(img):
+                errores.append(f"caso[{i}] no existe la imagen de evidencia: {img}")
+    return errores
+
+
+def construir(casos, salida):
+    """Construye el libro Excel con las hojas 'Casos de pruebas' y 'Evidencia'."""
+    wb = Workbook()
+
+    # Hoja "Casos de pruebas"
+    ws_cp = wb.active
+    ws_cp.title = 'Casos de pruebas'
+    for col, ancho in ANCHOS_CP.items():
+        ws_cp.column_dimensions[col].width = ancho
+    for j, enc in enumerate(ENCABEZADOS_CP, start=1):
+        ws_cp.cell(row=1, column=j, value=enc).font = Font(bold=True)
+    for i, caso in enumerate(casos):
+        r = 2 + i
+        ws_cp.cell(row=r, column=1, value=caso['id'])
+        ws_cp.cell(row=r, column=2, value=caso['nombre'])
+        ws_cp.cell(row=r, column=3, value=caso.get('caso_uso'))
+        ws_cp.cell(row=r, column=4, value=caso.get('prioridad'))
+        ws_cp.cell(row=r, column=5, value=caso.get('precondiciones'))
+        ws_cp.cell(row=r, column=6, value=caso.get('pasos'))
+        ws_cp.cell(row=r, column=7, value=caso.get('esperado'))
+        ws_cp.cell(row=r, column=8, value=caso.get('obtenido'))
+        ws_cp.cell(row=r, column=9, value=caso.get('estado'))
+        for col in (5, 6, 7, 8):
+            ws_cp.cell(row=r, column=col).alignment = Alignment(wrap_text=True, vertical='top')
+
+    # Hoja "Evidencia"
+    ws_ev = wb.create_sheet('Evidencia')
+    ws_ev.column_dimensions['A'].width = 9.88
+    ws_ev.column_dimensions['B'].width = 25.0
+    row = 1
+    for i, caso in enumerate(casos):
+        cp_row = 2 + i  # fila del CP en "Casos de pruebas"
+        # Fila del caso: enlaces por fórmula + B:Z combinado
+        ws_ev.cell(row=row, column=1, value=f"='Casos de pruebas'!A{cp_row}")
+        ws_ev.cell(row=row, column=2, value=f"='Casos de pruebas'!B{cp_row}")
+        ws_ev.merge_cells(start_row=row, start_column=2, end_row=row, end_column=26)
+        row += 1
+        # Una fila por captura (B:Z combinado, alto fijo, imagen en B)
+        for img_path in caso.get('evidencia', []) or []:
+            ws_ev.merge_cells(start_row=row, start_column=2, end_row=row, end_column=26)
+            ws_ev.row_dimensions[row].height = ALTURA_EVIDENCIA
+            img = XLImage(img_path)
+            try:
+                if img.height and img.height > 140:
+                    ratio = 140.0 / img.height
+                    img.height = 140
+                    img.width = max(1, int((img.width or 0) * ratio))
+            except Exception:
+                pass
+            ws_ev.add_image(img, f"B{row}")
+            row += 1
+        row += 1  # separador entre casos
+
+    wb.save(salida)
+    return salida
+
+
+def main():
+    ap = argparse.ArgumentParser(
+        description='Llena el formato de casos de prueba y evidencia por HU (@qa-integral).')
+    ap.add_argument('--hu', required=True, help='ID de la HU (ej. 66612)')
+    ap.add_argument('--casos', required=True, help='ruta a casos.json')
+    ap.add_argument('--salida',
+                    help='archivo .xlsx de salida (default temp/_Casos_de_uso_y_prueba_<hu>.xlsx)')
+    args = ap.parse_args()
+
+    if not os.path.isfile(args.casos):
+        print(f"✗ 2: no existe el archivo de casos: {args.casos}", file=sys.stderr)
+        return 2
+    try:
+        with open(args.casos, encoding='utf-8') as f:
+            casos = json.load(f)
+    except json.JSONDecodeError as e:
+        print(f"✗ 1: JSON inválido en {args.casos}: {e}", file=sys.stderr)
+        return 1
+    if not isinstance(casos, list) or not casos:
+        print("✗ 2: casos.json debe ser una lista no vacía de casos", file=sys.stderr)
+        return 2
+
+    errores = validar_casos(casos)
+    if errores:
+        for e in errores:
+            print(f"✗ 2: {e}", file=sys.stderr)
+        return 2
+
+    if args.salida:
+        salida = args.salida
+    else:
+        raiz = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        carpeta_temp = os.path.join(raiz, 'temp')
+        os.makedirs(carpeta_temp, exist_ok=True)
+        salida = os.path.join(carpeta_temp, f"_Casos_de_uso_y_prueba_{args.hu}.xlsx")
+    try:
+        construir(casos, salida)
+    except Exception as e:
+        print(f"✗ 1: error al construir el Excel: {e}", file=sys.stderr)
+        return 1
+
+    print(f"✓ Evidencia generada: {salida} ({len(casos)} casos de prueba)")
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

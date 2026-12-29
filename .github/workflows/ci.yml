@@ -36,3 +36,31 @@ jobs:
     
     - name: Validate schemas
       run: python -c "from src.esquema import validar_manifest, cargar_esquema; print('Esquemas OK')"
+
+  diagramas:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    
+    - name: Generate diagrams
+      run: python docs/diagramas/generar_diagramas.py
+    
+    - name: Check diagrams are up to date
+      run: |
+        # Verifica que los diagramas generados coincidan con los commiteados.
+        # Si un developer modificó src/agentes/manager/SKILL.md o src/agentes/flujo-hu-figma/SKILL.md
+        # sin regenerar los diagramas, este paso falla.
+        git add docs/diagramas/Diagrama_Manager.drawio.html docs/diagramas/Diagrama_Flujo_HU.drawio.html 2>/dev/null || true
+        if ! git diff --cached --exit-code docs/diagramas/Diagrama_Manager.drawio.html docs/diagramas/Diagrama_Flujo_HU.drawio.html; then
+          echo "✗ Los diagramas están desactualizados respecto a los flujos de trabajo."
+          echo "  Ejecuta: python docs/diagramas/generar_diagramas.py"
+          echo "  Y commitea los diagramas regenerados."
+          exit 1
+        fi
+        echo "✓ Diagramas actualizados"

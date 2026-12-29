@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Tests unitarios para qa/llenar_evidencia.py: formato de casos de prueba y evidencia."""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+
+SF = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPT = os.path.join(SF, 'src', 'qa', 'llenar_evidencia.py')
+
+from openpyxl import load_workbook
+from PIL import Image as PILImage
+
+
+def _crear_png(ruta, ancho=200, alto=120, color=(70, 130, 180)):
+    img = PILImage.new('RGB', (ancho, alto), color)
+    img.save(ruta)
+    return ruta
+
+
+def test_happy_path():
+    """Dos casos (uno con captura, otro FALLO sin captura) generan el Excel correcto."""
+    with tempfile.TemporaryDirectory() as tmp:
+        captura = _crear_png(os.path.join(tmp, 'captura.png'))
+        casos = [
+            {
+                'id': 'CP-001', 'nombre': 'Validación de consecutivo',
+                'caso_uso': 'US-66612', 'prioridad': 'Alta',
+                'precondiciones': '- Usuario con permisos',
+                'pasos': '1. Ingresar\n2. Verificar', 'esperado': 'El consecutivo aumenta',
+                'obtenido': 'Aumenta correctamente', 'estado': 'PASO',
+                'evidencia': [captura],
+            },
+            {
+                'id': 'CP-002', 'nombre': 'Campo fecha en zona horaria',
+                'prioridad': 'Media', 'precondiciones': '- Registro existente',
+                'pasos': '1. Crear registro', 'esperado': 'Fecha local',
+                'obtenido': 'ERROR: guarda en UTC', 'estado': 'FALLO',
+            },
+        ]
+        casos_path = os.path.join(tmp, 'casos.json')
+        with open(casos_path, 'w', encoding='utf-8') as f:
+            json.dump(casos, f, ensure_ascii=False)
+        salida = os.path.join(tmp, 'out.xlsx')
+
+        r = subprocess.run([sys.executable, SCRIPT, '--hu', '66612',
+                            '--casos', casos_path, '--salida', salida],
+                           capture_output=True, text=True)
+        assert r.returncode == 0, f"exit esperado 0, obtenido {r.returncode}: {r.stderr}"
+        assert os.path.isfile(salida), "no se generó el .xlsx"
+
+        wb = load_workbook(salida)
+        assert 'Casos de pruebas' in wb.sheetnames, "falta hoja Casos de pruebas"
+        assert 'Evidencia' in wb.sheetnames, "falta hoja Evidencia"
+
+        ws_cp = wb['Casos de pruebas']
+        encabezados = [ws_cp.cell(row=1, column=j).value for j in range(1, 10)]
+        assert encabezados == ['ID', 'Nombre del Caso de Prueba', 'Caso de Uso Asociado',
+                               'Prioridad', 'Precondiciones', 'Pasos de Prueba',
+                               'Resultado esperado', 'Resultado Obtenido', 'PASO/FALLO'], encabezados
+        assert ws_cp.cell(row=2, column=1).value == 'CP-001'
+        assert ws_cp.cell(row=2, column=9).value == 'PASO'
+        assert ws_cp.cell(row=3, column=1).value == 'CP-002'
+        assert ws_cp.cell(row=3, column=9).value == 'FALLO'
+
+        ws_ev = wb['Evidencia']
+        # Fila 1: enlaces por fórmula al CP-001
+        assert ws_ev.cell(row=1, column=1).value == "='Casos de pruebas'!A2"
+        assert ws_ev.cell(row=1, column=2).value == "='Casos de pruebas'!B2"
+        # Debe haber al menos una imagen incrustada (la captura del CP-001)
+        assert len(ws_ev._images) >= 1, "no se incrustó la captura de evidencia"
+
+
+def test_imagen_faltante_exit_2():
+    """Una evidencia que no existe sale con código 2."""
+    with tempfile.TemporaryDirectory() as tmp:
+        casos = [{'id': 'CP-001', 'nombre': 'x', 'prioridad': 'Alta',
+                  'precondiciones': '-', 'pasos': '1. x', 'esperado': 'y',
+                  'obtenido': 'z', 'estado': 'PASO',
+                  'evidencia': [os.path.join(tmp, 'no-existe.png')]}]
+        casos_path = os.path.join(tmp, 'casos.json')
+        with open(casos_path, 'w', encoding='utf-8') as f:
+            json.dump(casos, f, ensure_ascii=False)
+        r = subprocess.run([sys.executable, SCRIPT, '--hu', '1',
+                            '--casos', casos_path], capture_output=True, text=True)
+        assert r.returncode == 2, f"exit esperado 2, obtenido {r.returncode}"
+
+
+def test_json_invalido_exit_1():
+    """Un JSON inválido sale con código 1."""
+    with tempfile.TemporaryDirectory() as tmp:
+        casos_path = os.path.join(tmp, 'casos.json')
+        with open(casos_path, 'w', encoding='utf-8') as f:
+            f.write('{no es json')
+        r = subprocess.run([sys.executable, SCRIPT, '--hu', '1',
+                            '--casos', casos_path], capture_output=True, text=True)
+        assert r.returncode == 1, f"exit esperado 1, obtenido {r.returncode}"
+
+
+def test_campo_faltante_exit_2():
+    """Un caso sin campo requerido sale con código 2."""
+    with tempfile.TemporaryDirectory() as tmp:
+        casos = [{'id': 'CP-001', 'nombre': 'x'}]  # faltan prioridad, pasos, etc.
+        casos_path = os.path.join(tmp, 'casos.json')
+        with open(casos_path, 'w', encoding='utf-8') as f:
+            json.dump(casos, f, ensure_ascii=False)
+        r = subprocess.run([sys.executable, SCRIPT, '--hu', '1',
+                            '--casos', casos_path], capture_output=True, text=True)
+        assert r.returncode == 2, f"exit esperado 2, obtenido {r.returncode}"
+
+
+if __name__ == '__main__':
+    test_happy_path()
+    test_imagen_faltante_exit_2()
+    test_json_invalido_exit_1()
+    test_campo_faltante_exit_2()
+    print('✓ Todos los tests de evidencia pasaron')

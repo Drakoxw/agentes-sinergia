@@ -1,0 +1,30 @@
+{
+  "requiere": ["ecosistema", "url_base", "repositorios"],
+  "repo_requiere": ["id", "nombre", "url", "tipo", "ecosistema", "stack", "descripcion", "ruta", "relacion", "contexto", "alcance"],
+  "id": { "tipo": "string", "regex": "^[a-z0-9][a-z0-9-]*$" },
+  "url": { "tipo": "string-o-null", "regex": "^https://[^/]+/.*$" },
+  "tipo": { "tipo": "enum", "valores": ["frontend", "backend", "microfront", "libreria", "api", "soporte"] },
+  "ecosistema": { "tipo": "enum", "valores": ["ERP Internacional", "Ale ERP", "ALE HIS"] },
+  "relacion_tipo": {
+    "tipo": "enum",
+    "valores": [
+      "version-internacional-de",
+      "version-base",
+      "backend-de",
+      "consume-libreria",
+      "libreria-compartida-de",
+      "microservicio-de",
+      "carga-microfronts",
+      "remoto-de",
+      "servicio-transversal-de",
+      "soporte-de"
+    ]
+  },
+  "contexto": { "tipo": "string-o-null", "regex": "^[^/].*/AGENTS\\.md$" },
+  "ruta": { "tipo": "string", "regex": "^(frontend|backend)/[a-z0-9][a-z0-9-]*$" },
+  "ruta_local": { "tipo": "string", "regex": "^(front|back)/[a-z0-9][a-z0-9-]*$" },
+  "raiz_codigo": { "tipo": "enum", "valores": ["app", "."] },
+  "puerto": { "tipo": "entero-positivo" },
+  "prefijo": { "tipo": "string", "regex": "^/[a-z0-9-]+$" },
+  "alcance": { "tipo": "lista-strings" }
+}
