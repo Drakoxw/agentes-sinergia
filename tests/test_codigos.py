@@ -1,92 +1,70 @@
 #!/usr/bin/env python3
-"""Tests unitarios para códigos de salida de bd.mjs: 1, 3, 4, 5."""
+"""Tests unitarios para códigos de salida de bd.mjs: 1, 3, 4, 5.
+
+Corren sobre una copia temporal de los .mjs con su propio .env: nunca leen ni
+modifican el redmine/.env del desarrollador, ni se conectan a su base.
+"""
+import glob
 import os
-import sys
+import shutil
 import subprocess
 import tempfile
-import shutil
 
 SF = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+NODE = shutil.which('node') or 'node'
+
+# Puerto 1 en local: la conexión se rechaza de inmediato
+ENV_SIN_SERVIDOR = ('DB_HOST=127.0.0.1\nDB_PORT=1\nDB_DATABASE=dev_test\n'
+                    'DB_USERNAME=prueba\nDB_PASSWORD=prueba\n')
+
+
+def correr_bd(accion, env_kit=None, sin_psql=False):
+    """Corre bd.mjs en una carpeta temporal; env_kit es el contenido de su .env."""
+    with tempfile.TemporaryDirectory() as tmp:
+        for ruta in glob.glob(os.path.join(SF, 'redmine', '*.mjs')):
+            shutil.copy(ruta, tmp)
+        if env_kit is not None:
+            with open(os.path.join(tmp, '.env'), 'w', encoding='utf-8') as f:
+                f.write(env_kit)
+        entorno = dict(os.environ)
+        if sin_psql:
+            entorno['PATH'] = tmp
+            entorno['ProgramFiles'] = tmp
+        return subprocess.run([NODE, os.path.join(tmp, 'bd.mjs'), accion],
+                              capture_output=True, text=True, encoding='utf-8',
+                              cwd=tmp, env=entorno)
+
+
+def verificar(result, codigo, texto=None):
+    salida = result.stdout + result.stderr
+    assert result.returncode == codigo, f"Esperado codigo {codigo}, obtenido {result.returncode}: {salida}"
+    if texto:
+        assert texto in salida, f"Falta '{texto}' en: {salida}"
+
 
 def test_codigo_1_error_general():
-    """bd.mjs debe manejar error general (codigo 1)."""
-    # Ejecutar bd.mjs con acción inválida
-    result = subprocess.run(
-        ['node', os.path.join(SF, 'redmine', 'bd.mjs'), 'accion-invalida'],
-        capture_output=True,
-        text=True,
-        cwd=SF
-    )
-    # Debe devolver codigo 1 (error general)
-    assert result.returncode == 1, f"Esperado codigo 1, obtenido {result.returncode}"
+    """Acción inválida: codigo 1."""
+    verificar(correr_bd('accion-invalida'), 1)
+
 
 def test_codigo_3_falta_herramienta_sql():
-    """bd.mjs debe manejar falta de herramienta SQL (codigo 3)."""
-    # Este test requiere que psql no esté instalado
-    # Si psql está instalado, el test se salta
-    result = subprocess.run(
-        ['node', os.path.join(SF, 'redmine', 'bd.mjs'), 'probar'],
-        capture_output=True,
-        text=True,
-        cwd=SF
-    )
-    # Si el codigo es 3, está bien; si es 0, psql está instalado
-    if result.returncode == 3:
-        assert 'No encontré psql' in result.stderr or 'No encontré psql' in result.stdout
-    elif result.returncode == 0:
-        # psql está instalado, el test se salta
-        print("○ Test saltado: psql está instalado")
-    else:
-        raise AssertionError(f"Código inesperado: {result.returncode}")
+    """Sin psql ni pg: codigo 3."""
+    verificar(correr_bd('probar', ENV_SIN_SERVIDOR, sin_psql=True), 3, 'No encontré psql')
+
 
 def test_codigo_4_falta_configurar():
-    """bd.mjs debe manejar falta de configuración (codigo 4)."""
-    # Crear un .env temporal vacío
-    env_path = os.path.join(SF, 'redmine', '.env')
-    backup_path = env_path + '.backup'
-    
-    if os.path.exists(env_path):
-        shutil.copy(env_path, backup_path)
-    
-    try:
-        # Crear .env vacío
-        with open(env_path, 'w') as f:
-            f.write('')
-        
-        # Ejecutar bd.mjs probar
-        result = subprocess.run(
-            ['node', os.path.join(SF, 'redmine', 'bd.mjs'), 'probar'],
-            capture_output=True,
-            text=True,
-            cwd=SF
-        )
-        # Debe devolver codigo 4 (falta configurar)
-        assert result.returncode == 4, f"Esperado codigo 4, obtenido {result.returncode}"
-    finally:
-        # Restaurar .env original
-        if os.path.exists(backup_path):
-            shutil.move(backup_path, env_path)
-        else:
-            os.remove(env_path)
+    """.env vacío o inexistente: codigo 4."""
+    verificar(correr_bd('probar', ''), 4)
+    verificar(correr_bd('probar'), 4)
+
 
 def test_codigo_5_no_conecta():
-    """bd.mjs debe manejar no conecta (codigo 5)."""
-    # Este test requiere que la conexión falle
-    # Si la conexión funciona, el test se salta
-    result = subprocess.run(
-        ['node', os.path.join(SF, 'redmine', 'bd.mjs'), 'probar'],
-        capture_output=True,
-        text=True,
-        cwd=SF
-    )
-    # Si el codigo es 5, está bien; si es 0, la conexión funciona
-    if result.returncode == 5:
-        assert 'no se pudo conectar' in result.stderr or 'no se pudo conectar' in result.stdout
-    elif result.returncode == 0:
-        # conexión funciona, el test se salta
-        print("○ Test saltado: conexión funciona")
-    else:
-        raise AssertionError(f"Código inesperado: {result.returncode}")
+    """Servidor inexistente: codigo 5 (requiere psql)."""
+    if not shutil.which('psql'):
+        print("○ Test saltado: psql no está instalado")
+        return
+    verificar(correr_bd('probar', ENV_SIN_SERVIDOR), 5, 'No se pudo conectar')
+
 
 if __name__ == "__main__":
     test_codigo_1_error_general()

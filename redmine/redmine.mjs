@@ -23,12 +23,13 @@ const AYUDA = `Uso: ${CMD} <acción> [objetivo] [${EJECUTAR}] [${SIN_VISTA}] [${
   leer-hu <id>              Descarga una HU a hu/<id>.md y .json, y las consultas de listas a hu/<id>-listas.sql
   sprints [proyecto]        Sprints Agile del proyecto
   crear-tareas <archivo>    Crea tareas hijas desde un JSON de pendientes/
+  crear-bugs <archivo>      Crea bugs hijos de una HU desde pendientes/bugs-*.json (los que autorizó el usuario)
   registrar-tiempos <arch>  Registra tiempos desde un JSON de pendientes/ (issue_id o hu_id por fila)
   revisar-agile [ids]       Sprint y story points de tus tareas (o de los ids separados por coma)
   actualizar-agile <arch>   Asigna sprint y story points desde pendientes/agile-*.json
   cambiar-estado <arch>     Cambia estado y avance desde pendientes/estados-*.json
 
-crear-tareas, registrar-tiempos, actualizar-agile y cambiar-estado SIMULAN por defecto.
+crear-tareas, crear-bugs, registrar-tiempos, actualizar-agile y cambiar-estado SIMULAN por defecto.
 Para enviar de verdad, agrega ${EJECUTAR}. Con ${SIN_VISTA} no se abre el navegador.`;
 
 let objetivo, ejecutar, sinVista, horasDia;
@@ -108,6 +109,27 @@ function cuerpoTarea(t, padre) {
     if (t.story_points) i.agile_data_attributes.story_points = t.story_points;
   }
   return { issue: i };
+}
+
+// ---------- Bugs ----------
+// Lo que falte se toma de la HU; si la HU tampoco lo tiene, es un error: hay que preguntarlo, no inventarlo.
+function cuerpoBug(b, hu) {
+  const faltan = [], campos = [];
+  for (const c of Cfg.CamposBug) {
+    if (c.proyecto && c.proyecto !== hu.project.id) continue; // ese campo no existe en este proyecto
+    let v = b[c.clave];
+    if (vacio(v)) v = (hu.custom_fields ?? []).find((f) => f.id === c.id)?.value;
+    if (typeof v === 'boolean') v = v ? '1' : '0';
+    if (!vacio(v)) campos.push({ id: c.id, value: v });
+    else faltan.push(c.clave);
+  }
+  const asignado = b.asignado_a_id || hu.assigned_to?.id;
+  if (!asignado) faltan.push('asignado_a_id');
+  if (faltan.length) throw new Error(`Falta ${faltan.join(', ')}: la HU no lo tiene. Pregúntalo y agrégalo al archivo.`);
+  return { issue: {
+    project_id: hu.project.id, tracker_id: Cfg.TrackerBug, parent_issue_id: hu.id, subject: `[${b.cp_id}] ${b.subject}`,
+    description: b.description, priority_id: b.prioridad_id || Cfg.PrioridadNormal, assigned_to_id: asignado, custom_fields: campos,
+  } };
 }
 
 // Busca la tarea de una HU entre sus hijas; si no existe, la crea (solo con -Ejecutar).
@@ -321,6 +343,59 @@ ${hu.description ?? ''}
       `<div class='cards'>${tarjeta(ejecutar ? 'Creadas' : 'Se crearán', cuenta(filas, 'nuevo') + cuenta(filas, 'ok'))}${tarjeta('Ya existen', cuenta(filas, 'dup'))}${tarjeta('Errores', nErr)}</div>` +
       `<h2>Tareas</h2>${tabla(['Estado', 'Clave', 'HU', 'Tarea', 'Inicio', 'Fin', 'Horas est.', 'Sprint'], html)}` +
       "<p class='sub'>Revisa en Redmine que cada tarea nueva quedó en el sprint: el campo de sprint del plugin Agile por API aún no está confirmado.</p>");
+  },
+
+  async 'crear-bugs'() {
+    const archivo = rutaArchivo('pendientes/bugs-*.json');
+    const filas = [], vistos = new Set();
+    for (const b of leerFilas(archivo)) {
+      const f = { hu: b.hu_id, huNombre: '', cp: b.cp_id, nombre: b.subject, asignado: '', estado: '', detalle: '', id: null, payload: '' };
+      try {
+        for (const c of ['hu_id', 'cp_id', 'subject', 'description']) if (vacio(b[c])) throw new Error(`Falta ${c}.`);
+        const clave = `${b.hu_id}|${b.cp_id}`.toLowerCase();
+        if (vistos.has(clave)) throw new Error('El caso está repetido en el archivo.');
+        vistos.add(clave);
+        const hu = await issue(b.hu_id, 'children');
+        f.huNombre = hu.subject;
+        if ([Cfg.TrackerTarea, Cfg.TrackerBug].includes(hu.tracker?.id)) throw new Error(`#${hu.id} es ${hu.tracker.name}, no una HU.`);
+        const marca = `[${b.cp_id}]`.toLowerCase();
+        const existe = (hu.children ?? []).find((h) => h.tracker?.id === Cfg.TrackerBug &&
+          (h.subject.trim().toLowerCase().startsWith(marca) || igual(h.subject, b.subject)));
+        if (existe) {
+          const estado = (await issue(existe.id)).status?.name;
+          Object.assign(f, { estado: 'dup', id: existe.id, detalle: `La HU ya tiene un bug de este caso (estado: ${estado})` });
+          amarillo(`YA EXISTE ${b.cp_id} -> #${existe.id} (${estado})`);
+        } else {
+          const cuerpo = cuerpoBug(b, hu);
+          f.asignado = b.asignado_a_id && b.asignado_a_id !== hu.assigned_to?.id ? `id ${b.asignado_a_id}` : hu.assigned_to.name;
+          f.payload = JSON.stringify(cuerpo, null, 2);
+          if (ejecutar) {
+            f.id = (await rm('POST', '/issues.json', cuerpo)).issue.id;
+            f.estado = 'ok';
+            verde(`CREADO   ${b.cp_id} -> bug #${f.id} bajo la HU ${hu.id}: ${Cfg.BaseUrl}/issues/${f.id}`);
+          } else {
+            f.estado = 'nuevo';
+            console.log(`SE CREARÁ ${b.cp_id} bajo la HU ${hu.id} '${hu.subject}' · asignado a ${f.asignado}\n${f.payload}`);
+          }
+        }
+      } catch (e) {
+        f.estado = 'err'; f.detalle = e.message;
+        rojo(`ERROR    ${b.cp_id ?? '(sin cp_id)'}: ${f.detalle}`);
+      }
+      filas.push(f);
+    }
+    const nErr = cuenta(filas, 'err');
+    const nombre = { ok: 'creado', dup: 'ya existía', nuevo: 'simulado' };
+    terminarEnvio('bugs', filas.map((f) => ({ hu_id: f.hu, cp_id: f.cp, id: f.id, subject: f.nombre, estado: nombre[f.estado] ?? `error: ${f.detalle}` })), archivo, nErr);
+    const etq = { nuevo: 'Se creará', ok: 'Creado', dup: 'Ya existe', err: 'Error' };
+    const html = filas.map((f) => `<tr>${celdaEstado(f, etq)}<td>${link(f.hu)}${sub(enc(f.huNombre))}</td><td>${enc(f.cp)}</td>` +
+      `<td><b>${enc(f.nombre)}</b>${sub(link(f.id))}${f.payload ? `<details><summary>Ver datos que se envían</summary><pre>${enc(f.payload)}</pre></details>` : ''}</td>` +
+      `<td>${enc(f.asignado)}</td></tr>`).join('');
+    if (!ejecutar) console.log(`Simulación: ${cuenta(filas, 'nuevo')} por crear, ${cuenta(filas, 'dup')} ya existen, ${nErr} con error. No se envió nada.`);
+    const titulo = `${ejecutar ? 'Resultado' : 'Simulación'}: creación de bugs`;
+    vista('crear-bugs', titulo, encabezado(titulo, archivo) + banner('crear-bugs', archivo, nErr) +
+      `<div class='cards'>${tarjeta(ejecutar ? 'Creados' : 'Se crearán', cuenta(filas, 'nuevo') + cuenta(filas, 'ok'))}${tarjeta('Ya existen', cuenta(filas, 'dup'))}${tarjeta('Errores', nErr)}</div>` +
+      `<h2>Bugs</h2>${tabla(['Estado', 'HU', 'Caso', 'Bug', 'Asignado a'], html)}`);
   },
 
   async 'registrar-tiempos'() {

@@ -80,6 +80,7 @@ Ejecútalos desde la carpeta de la herramienta con `./redmine.sh <acción> ...` 
 | `registrar-tiempos <archivo>` | Simula el registro de tiempos | No |
 | `registrar-tiempos <archivo> --ejecutar` | Registra los tiempos (y crea la tarea si falta) | **Sí** |
 | `crear-tareas <archivo>` / `--ejecutar` | Simula / crea tareas hijas de HU | Solo con `--ejecutar` |
+| `crear-bugs <archivo>` / `--ejecutar` | Simula / crea bugs hijos de HU (`@qa-integral`; necesita Node) | Solo con `--ejecutar` |
 
 Sin `--ejecutar` todo es simulación. El script además evita duplicados: si la tarea o el tiempo (misma tarea, fecha, horas y comentario) ya existen, los omite.
 

@@ -22,8 +22,8 @@
   },
   "redmine": {
     "archivo": "redmine/redmine.mjs",
-    "descripcion": "CLI de Redmine: leer HU, crear tareas, registrar tiempos, revisar agile",
-    "comandos": ["yo", "mis-tareas", "tiempos-dia", "leer-hu", "crear-tareas", "registrar-tiempos", "revisar-agile", "actualizar-agile", "cambiar-estado"],
+    "descripcion": "CLI de Redmine: leer HU, crear tareas y bugs, registrar tiempos, revisar agile",
+    "comandos": ["yo", "mis-tareas", "tiempos-dia", "leer-hu", "crear-tareas", "crear-bugs", "registrar-tiempos", "revisar-agile", "actualizar-agile", "cambiar-estado"],
     "codigos": {
       "0": "OK",
       "1": "error (fila con error o excepción global)"

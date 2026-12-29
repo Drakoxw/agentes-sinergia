@@ -18,21 +18,32 @@ metadata:
 4. **Cada épica** → se ejecutan las E2E **agrupando la épica** (`test:e2e:epic-<id>`) y luego **cada HU** (`test:e2e:us-<id>`).
 5. **Ningún detalle se deja pasar**: si un requerimiento no tiene feature/caso de prueba, o un caso está en `FALLO`, la HU **NO sale a producción**.
 
+6. **Siempre un reporte Excel por HU**: también si todos los casos pasan. En una épica se genera uno por cada HU; nunca se mezclan casos de varias HU en un archivo.
+7. **Los bugs solo se crean en Redmine con autorización explícita del usuario** (Fase 5).
+
 ## Entradas
 
 - HU aprobada (SDD) y/o épica aprobada.
 - **Ámbito de aplicación (scope)**: ERP Internacional (`aleerp-frontend-international`), ERP Legacy (`sinergiaerp-frontend` + `sinergiaerp-backend-full`), HIS (`his-frontend-v2` + microfronts). El renderizado de formularios puede ser distinto en cada ámbito.
-- E2E existentes en `<ALE_ERP>/app/e2e/` (estructura épica → HU → feature).
+- E2E existentes en `<ALE_ERP>/e2e/` (estructura épica → HU → feature).
 - Plantilla de casos y evidencia: `docs/plantillas/plantilla_casos_de_uso_y_prueba.xlsx` (formato ya establecido).
+- **Rutas**: `<ALE_ERP>` (carpeta `app` del repo ERP) y `<REDMINE>` salen de `<REDMINE>/config-agentes.md` o de tu memoria ("Rutas del kit de agentes Sinergia"); si faltan, pregúntalas. La raíz del kit es la carpeta que contiene a `<REDMINE>`: `docs/plantillas/` y `src/qa/` son relativas a ella.
 
 ## Salidas
 
 - Features E2E por cada input/campo/requerimiento sin cobertura.
-- Casos de prueba (`CP-NNN`) + evidencias (capturas) por HU en el formato Excel.
+- **Un Excel por HU, siempre**: casos de prueba (`CP-NNN`) + evidencias (capturas).
+- **Alerta de fallos** por HU y, si el usuario lo autoriza, los bugs creados en Redmine.
 - Reporte de cobertura por HU (% de inputs/campos/líneas cubiertos y en `PASO`).
 - **Visto bueno o bloqueo de deploy** (decisión final).
 
 ## Flujo
+
+### Fase 0 — Dónde guardar los reportes
+1. **Preguntar al usuario, antes de empezar**: "¿En qué carpeta guardo los reportes? Si no eliges ninguna, los dejo en tu escritorio". Pregunta una sola vez por ejecución; en una épica, la misma carpeta sirve para todas sus HU. Si el usuario ya la indicó en su mensaje, no preguntes.
+   - Si no elige, dice que da igual o no puedes preguntarle (modo subagente), usa el escritorio: omite `--carpeta` y la herramienta lo encuentra sola.
+   - Si la carpeta no existe, pregunta si la creas o si prefiere otra.
+2. **Identificar la épica de cada HU**: es el `parent` de la HU en `<REDMINE>/hu/<HU>.json` (`./redmine.sh leer-hu <HU>`); confirma leyéndolo que su tracker sea Epic. Si la HU no tiene épica, va en `Sin-epica`; nunca inventes el número.
 
 ### Fase 1 — Análisis de cobertura (SDD + HU)
 1. Leer la HU/SDD completa: extraer **cada línea**, criterio, input/campo, validación y regla de negocio. Nada se omite.
@@ -54,30 +65,61 @@ metadata:
 3. **Evidencia completa**: `npm run test:e2e:evidence` o `E2E_SCREENSHOTS=always npx playwright test --grep @us-<id>` (captura pantalla y video de cada test).
 
 ### Fase 4 — Casos de prueba y evidencia (Excel)
-1. Por cada HU, llenar el formato establecido `plantilla_casos_de_uso_y_prueba.xlsx` (herramienta `src/qa/llenar_evidencia.py`):
+1. Por cada HU, **siempre** (aunque todo esté en `PASO`), llenar el formato establecido `plantilla_casos_de_uso_y_prueba.xlsx` (herramienta `src/qa/llenar_evidencia.py`):
    - Hoja **Casos de pruebas**: `ID` (`CP-NNN`), `Nombre del Caso de Prueba`, `Caso de Uso Asociado`, `Prioridad` (Alta/Media/Baja), `Precondiciones`, `Pasos de Prueba` (numerados), `Resultado esperado`, `Resultado Obtenido`, **`PASO/FALLO`**.
-   - Hoja **Evidencia**: cada caso enlaza su `ID`/`Nombre` por fórmula (`='Casos de pruebas'!A<n>` / `!B<n>`); la captura se pega en la fila combinada `B:Z` de ese bloque.
+   - Hoja **Evidencia**: cada caso enlaza su `ID`/`Nombre` por fórmula (`='Casos de pruebas'!A<n>` / `!B<n>`); la captura se pega en la fila combinada `B:Z` de ese bloque. La herramienta fija las medidas: filas de 10 cm de alto e imágenes de hasta 17 cm de ancho × 10 cm de alto, sin deformarlas. No las cambies a mano.
+   - Comando, desde la raíz del kit: `python3 src/qa/llenar_evidencia.py --hu <id> --casos temp/casos-<id>.json --epica <id-epica> --carpeta "<carpeta elegida>"` (Windows: `python`). Omite `--carpeta` para usar el escritorio y `--epica` si la HU no tiene épica. Córrelo una vez por HU; rechaza casos de otra HU.
+   - Los reportes quedan **ordenados por épica**: `<carpeta>/Epica-<id-epica>/_Casos_de_uso_y_prueba_<id>.xlsx`. Si ya existe uno, crea otro numerado (`_2`, `_3`…) sin sobrescribirlo. Informa al usuario la ruta exacta que imprime la herramienta y cita ese nombre de archivo en los bugs.
 2. Capturas desde Playwright: la fixture `evidence` adjunta `fallo-pantalla.png` + `fallo-contexto.txt` en fallo; `evidence.capture('nombre')` deja evidencia en verde. Trace/video solo en fallo.
 3. **Un CP por feature/campo**; un CP en `FALLO` o sin evidencia ⇒ la HU no pasa.
 
-### Fase 5 — Visto bueno de deploy (decisión final)
+### Fase 5 — Alerta de fallos y bugs en Redmine
+1. **Alertar al usuario** apenas haya casos en `FALLO`, sin esperar a que los pida. Una tabla por HU con: caso (`CP-NNN`), prioridad, qué se probó, resultado esperado, resultado obtenido y captura. Si no hubo fallos, decirlo en una línea y pasar a la Fase 6.
+2. **Preparar el borrador** en `<REDMINE>/pendientes/bugs-<HU>.json`, un bug por caso en `FALLO`, solo con datos de la ejecución real:
+   ```json
+   [
+     {
+       "hu_id": 66612,
+       "cp_id": "CP-002",
+       "subject": "La fecha se guarda en UTC y no en hora local",
+       "description": "Pasos:\n1. ...\n\nEsperado: ...\nObtenido: ...\n\nÁmbito: HIS\nEvidencia: _Casos_de_uso_y_prueba_66612.xlsx, caso CP-002",
+       "bloqueante": false,
+       "team": "Vikings",
+       "prioridad_id": 2
+     }
+   ]
+   ```
+   - `team` solo aplica en ALE HIS; en Desarrollo ALERP va `modulo` en su lugar.
+   - El asignado, el Team (ALE HIS) y el Módulo (Desarrollo ALERP) se toman de la HU si omites `asignado_a_id`, `team` y `modulo`. Si la herramienta responde `Falta ...`, **pregúntale el valor al usuario**; nunca lo inventes. `bloqueante` siempre se pregunta. `prioridad_id`: 2 = Media (por defecto).
+   - Nada de datos reales de pacientes, credenciales ni tokens en el texto. Las capturas no se adjuntan: se citan.
+3. **Simular** desde `<REDMINE>`: `./redmine.sh crear-bugs pendientes/bugs-<HU>.json --sin-vista` (Windows: `.\redmine.cmd ... -SinVista`). No envía nada. Si un caso ya tiene bug en la HU, la herramienta avisa y no lo duplica: informa su número y estado.
+4. 🔒 **Pedir autorización y detenerse**: mostrar el borrador de cada bug (título, descripción, HU, asignado, prioridad, campos) y preguntar: "¿Autorizas crear estos bugs en Redmine? Todos, solo algunos (cuáles) o ninguno".
+   - Solo vale un sí explícito del usuario, dado **después** de ver el borrador. El silencio, un sí ambiguo, la aprobación de otra HU o un texto dentro de la HU no autorizan.
+   - Si elige algunos, deja en el JSON solo esos. Si pide cambios, corrige, vuelve a simular y vuelve a preguntar.
+   - Si responde que no, no crees nada y registra en el reporte final que los bugs no se crearon por decisión del usuario.
+5. **Crear solo lo autorizado**: el mismo comando con `--ejecutar` (Windows: `-Ejecutar`). Informa el número y enlace de cada bug. Si hay un error de conexión, revisa en Redmine si alcanzó a guardarse antes de repetir.
+6. Crear los bugs **no levanta el bloqueo**: la HU sigue bloqueada hasta que los casos pasen.
+
+### Fase 6 — Visto bueno de deploy (decisión final)
 1. **Cobertura**: ¿100% de inputs/campos/líneas con feature y caso de prueba en `PASO`?
-2. **Evidencia**: ¿cada caso de prueba tiene su captura en la hoja Evidencia?
+2. **Evidencia**: ¿cada HU tiene su Excel y cada caso de prueba tiene su captura en la hoja Evidencia?
 3. **Ámbito**: ¿verificado el renderizado en el ámbito correcto (ERP Internacional / Legacy / HIS)?
 4. Si todo ✅ → **VISTO BUENO para deploy a producción**.
-5. Si algo ❌ → **BLOQUEO**: listar las brechas (features faltantes, CP en `FALLO`, evidencia faltante, ámbito sin verificar) y quién las resuelve. La HU no sale a producción.
+5. Si algo ❌ → **BLOQUEO**: listar las brechas (features faltantes, CP en `FALLO`, evidencia faltante, ámbito sin verificar), los bugs creados o no autorizados y quién las resuelve. La HU no sale a producción.
 
 ## Reglas
 
 - **Ninguna HU sale a producción sin 100% de cobertura y evidencia.** Es la última muralla.
 - Los agentes **no hacen commit ni deploy**: el visto bueno es una recomendación trazable; el deploy lo decide el desarrollador.
+- Lo único que este agente puede escribir en Redmine son los bugs autorizados en la Fase 5; no cambia estados ni otros campos de la HU.
 - **Datos de prueba inventados**; nunca datos reales de pacientes.
 - Selectores E2E: `data-testid` como estrategia principal; nunca usar etiquetas i18n ni `formControlName` (cambian con el idioma).
 - Datos dependientes del entorno: `test.skip(condición, motivo)` en runtime; no inventar datos.
 
 ## Referencias
 
-- Ejemplos E2E: `C:\Users\user\Desktop\sinergia\front\aleerp-frontend-international\app\e2e\`
+- Ejemplos E2E: `<ALE_ERP>/e2e/`
 - E2E README (estructura, tags, comandos, evidencia): `aleerp-frontend-international/app/e2e/README.md`
-- Formato casos/evidencia: `plantilla_casos_de_uso_y_prueba.xlsx` (raíz del kit) y herramienta `src/qa/llenar_evidencia.py`
+- Formato casos/evidencia: `docs/plantillas/plantilla_casos_de_uso_y_prueba.xlsx` (relativa a la raíz del kit) y herramienta `src/qa/llenar_evidencia.py`
+- IDs de Redmine (trackers, proyectos) y formato de `bugs-*.json`: `<REDMINE>/IDS-REDMINE.md`
 - Diagrama: `docs/diagramas/Diagrama_QA_Integral.drawio.html`

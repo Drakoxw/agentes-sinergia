@@ -16,6 +16,7 @@ SDK de IA para la empresa: **7 agentes portables** + herramienta **Redmine** + g
 - Cada input/campo/validación/botón/mensaje debe tener **al menos una feature E2E** (`features/NN-<feature>.spec.ts`).
 - Debes ejecutar pruebas E2E **agrupando la épica y luego las HU** (`npm run test:e2e:epic-<id>`, `npm run test:e2e:us-<id>`).
 - Necesitas **evidencia por HU** en el formato establecido (plantilla `docs/plantillas/plantilla_casos_de_uso_y_prueba.xlsx`: casos `CP-NNN` con `PASO/FALLO` + capturas). Herramienta: `src/qa/llenar_evidencia.py`.
+- Quieres un **reporte Excel por HU**, guardado donde elijas (por defecto, tu escritorio) y ordenado por épica, una **alerta de los fallos** encontrados y, **solo si lo autorizas**, crear los bugs en la HU de Redmine (`crear-bugs`).
 - El ámbito de aplicación (scope) afecta el rendering de formularios (ERP Internacional vs Legacy vs HIS): el renderizado se verifica por ámbito.
 - Si un requerimiento no tiene feature, un CP está en `FALLO` o falta evidencia → **BLOQUEO**: lista exactamente qué falta y quién lo resuelve.
 
@@ -192,7 +193,7 @@ Copia además `dist/contexto/AGENTS.md` a la raíz del repo (las reglas del equi
 
 **6. Úsalo en el día a día.**
 - **Agentes**: `@manager <épica>` para mapear y validar, `@lider <HU>` para poner al equipo a trabajar, roles sueltos (`@dev`, `@qa`, `@uiux`, `@sec`) y transversales (`@hu`, `@flujo`, `@auditor`, `@registro`).
-- **Redmine**: en la carpeta `redmine/`, `./redmine.sh leer-hu <id>` descarga la HU; `crear-tareas` y `registrar-tiempos` simulan y, con `--ejecutar`, envían a Redmine (Windows: `.\redmine.cmd`).
+- **Redmine**: en la carpeta `redmine/`, `./redmine.sh leer-hu <id>` descarga la HU; `crear-tareas`, `crear-bugs` y `registrar-tiempos` simulan y, con `--ejecutar`, envían a Redmine (Windows: `.\redmine.cmd`).
 - **Base de datos**: `./bd.sh probar` comprueba la conexión; `./bd.sh consulta <archivo.sql>` corre consultas de solo lectura.
 
 **Verifica que todo funciona:** `npm run eval` corre los 8 casos golden; deben pasar todos.
@@ -229,7 +230,7 @@ El stack está orientado a Ale ERP / Ale HIS (Angular + Spring Boot/NestJS + Pos
 2. `@dev` en HU full-stack: define primero el contrato del endpoint (método, ruta, request, response, errores) en `API-<HU>-*.md`, luego implementa backend y frontend contra ese contrato.
 3. `@qa`, `@sec`, `@auditor`, `@registro` igual que arriba.
 
-**Transversal (todos):** Redmine (`leer-hu`, `crear-tareas`, `registrar-tiempos` con `--ejecutar`) y BD (`bd.sh probar` / `consulta <archivo.sql>`, solo lectura). Los agentes **no hacen commit**: tú revisas y subes el código.
+**Transversal (todos):** Redmine (`leer-hu`, `crear-tareas`, `crear-bugs`, `registrar-tiempos` con `--ejecutar`) y BD (`bd.sh probar` / `consulta <archivo.sql>`, solo lectura). Los agentes **no hacen commit**: tú revisas y subes el código.
 
 ## Reglas clave
 
@@ -260,7 +261,7 @@ El stack está orientado a Ale ERP / Ale HIS (Angular + Spring Boot/NestJS + Pos
   - `Diagrama_Manager.drawio.html` — flujo de @manager (17 pasos)
   - `Diagrama_Flujo_HU.drawio.html` — flujo de @flujo-hu (17 pasos)
   - `Diagrama_Flujo_Analista.drawio.html` — flujo de @flujo-analista (9 pasos)
-  - `Diagrama_QA_Integral.drawio.html` — flujo de @qa-integral (18 pasos)
+  - `Diagrama_QA_Integral.drawio.html` — flujo de @qa-integral (26 pasos)
 
 ## Herramientas
 

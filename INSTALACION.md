@@ -65,6 +65,26 @@ Descomprime los siete `.zip` en tu carpeta personal de skills y abre una sesión
   Get-ChildItem agentes\*.zip | ForEach-Object { Expand-Archive $_ "$HOME\.claude\skills" -Force }
   ```
 
+### Opción E — Un solo plugin para la terminal y la app de escritorio
+Instala los 16 agentes de una vez. El plugin queda en tu cuenta de Claude y lo usan Claude Code y la app de escritorio con esa misma cuenta; no lo combines con la opción C, o verás los agentes duplicados.
+
+1. Desde la carpeta del kit, corre `python3 build.py` (Windows: `python build.py`). Genera la carpeta `dist/claude/agentes-sinergia/` y `dist/claude/plugin-agentes-sinergia.zip`.
+2. Súbelo de una de estas formas:
+   - En **Plugins** → **Agregar** → **Subir plugin**, elige `plugin-agentes-sinergia.zip`.
+   - En Claude Code, pide: "guarda en mi cuenta el plugin de `dist/claude/agentes-sinergia`".
+3. Abre una sesión nueva en la terminal y reinicia la app de escritorio.
+
+Para actualizar: sube la versión en `package.json` y repite los pasos. El plugin nuevo reemplaza al anterior.
+
+**`/` o `@` en Claude Code.** El plugin trae cada agente de las dos formas:
+
+| Forma | Ejemplo | Cuándo |
+|---|---|---|
+| Skill (`/`) | `/agentes-sinergia:flujo-hu 78607` | Trabaja en tu conversación y puede preguntarte. Úsala para los flujos con aprobaciones: `manager`, `lider`, `flujo-hu`, `flujo-analista`, `analista-hu`, `registro` |
+| Subagente (`@`) | escribe `@`, busca `analista-hu`, `auditor`, `dev`… y elígelo en el menú | Trabaja aparte y devuelve un informe. Sirve para tareas cerradas, como `auditor`, `sec` o `qa-plan`. Si necesita una aprobación, se detiene y te la pide en el informe |
+
+Los subagentes llevan el nombre del trigger (`flujo`, `dev`, `uiux`, `sec`…), salvo dos: `@hu` es `analista-hu` y `@qa` es `qa-tester`, porque claude.ai exige al menos 3 caracteres. `build.py` los genera desde `src/agentes/`; no los edites en `dist/`.
+
 ### Comprueba que quedaron
 Abre un chat nuevo y escribe `/`. En la lista deben aparecer las siete skills. También puedes buscarlas en **+ → Plugins** dentro del chat.
 

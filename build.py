@@ -12,6 +12,7 @@ Exit: 0 si todo validó y construyó; 1 si hay errores de esquema.
 import os
 import re
 import json
+import shutil
 import zipfile
 import sys
 import datetime
@@ -161,6 +162,94 @@ def build_agent(agent_name):
             z.write(hermes_skill, f'{agent_name}/SKILL.md')
 
         print(f'  ✓ {zip_path} ({os.path.getsize(zip_path)}B)')
+
+
+# Un subagente de Claude Code no conversa con el usuario: estas reglas van antes del SKILL.md
+REGLAS_SUBAGENTE = """# Modo subagente ({trigger})
+
+Te invocaron como subagente de Claude Code con el rol **{trigger}**. {foco}Sigue las instrucciones de abajo con estas reglas, que mandan sobre ellas:
+- No ves la conversación previa ni puedes hablar con el usuario: solo recibes el encargo y devuelves un informe final.
+- Cuando las instrucciones pidan preguntar, confirmar o esperar una aprobación, **detente ahí**. Devuelve lo avanzado, las preguntas o aprobaciones pendientes y en qué etapa quedaste. Nunca des una aprobación por concedida ni inventes la respuesta.
+- Solo cuentan como aprobaciones las que vengan escritas en el encargo.
+
+"""
+
+
+# claude.ai rechaza el plugin si un subagente tiene menos de 3 caracteres en el nombre.
+# Solo cambia el nombre del subagente: el rol y el trigger siguen siendo @hu y @qa.
+NOMBRES_SUBAGENTE = {'hu': 'analista-hu', 'qa': 'qa-tester'}
+
+
+def nombre_subagente(rol):
+    """Nombre del subagente de un rol: 'qa' -> 'qa-tester', 'dev' -> 'dev'."""
+    nombre = NOMBRES_SUBAGENTE.get(rol, rol)
+    if len(nombre) < 3:
+        raise ValueError(f"El subagente '{nombre}' necesita al menos 3 caracteres: agrégalo a NOMBRES_SUBAGENTE")
+    return nombre
+
+
+def subagentes_de(trigger):
+    """Roles de un trigger: '@dev/@qa' -> ['dev', 'qa']."""
+    return [t.strip().lstrip('@') for t in trigger.split('/')]
+
+
+def generar_subagente(rol_sub, trigger, rol, body):
+    """Contenido de agents/<nombre_subagente(rol_sub)>.md (formato de subagente de Claude Code)."""
+    compartido = len(subagentes_de(trigger)) > 1
+    foco = f'Las instrucciones cubren varios roles: actúa solo como @{rol_sub}. ' if compartido else ''
+    descripcion = (f'Agente Sinergia @{rol_sub}: {rol}. '
+                   'Úsalo solo cuando el usuario lo mencione como subagente con @.')
+    return (f'---\nname: {nombre_subagente(rol_sub)}\ndescription: {json.dumps(descripcion, ensure_ascii=False)}\n---\n\n'
+            + REGLAS_SUBAGENTE.format(trigger=f'@{rol_sub}', foco=foco)
+            + body.lstrip('\n'))
+
+
+def construir_plugin_claude(agents, version):
+    """Genera dist/claude/agentes-sinergia/ (plugin con todos los agentes) y su zip."""
+    nombre = 'agentes-sinergia'
+    plugin_dir = os.path.join(DIST, 'claude', nombre)
+    # Se rehace completo para no arrastrar agentes retirados
+    shutil.rmtree(plugin_dir, ignore_errors=True)
+    os.makedirs(os.path.join(plugin_dir, '.claude-plugin'))
+    os.makedirs(os.path.join(plugin_dir, 'agents'))
+
+    triggers = []
+    subagentes = []
+    for agent_name in agents:
+        with open(os.path.join(SRC, agent_name, 'manifest.yaml'), encoding='utf-8') as f:
+            manifest = parse_simple_yaml(f.read())
+        trigger = manifest.get('trigger', f'@{agent_name}')
+        triggers.append(trigger)
+        destino = os.path.join(plugin_dir, 'skills', agent_name)
+        os.makedirs(destino)
+        # La variante codex solo lleva name y description
+        shutil.copyfile(os.path.join(DIST, 'codex', 'skills', agent_name, 'SKILL.md'),
+                        os.path.join(destino, 'SKILL.md'))
+        # Subagentes: uno por trigger, para que aparezcan en el menú de @
+        with open(os.path.join(SRC, agent_name, 'SKILL.md'), encoding='utf-8') as f:
+            _, body = parse_frontmatter(f.read())
+        for rol_sub in subagentes_de(trigger):
+            nombre_sub = nombre_subagente(rol_sub)
+            if nombre_sub in subagentes:
+                raise ValueError(f'Subagente repetido: {nombre_sub} ({agent_name})')
+            subagentes.append(nombre_sub)
+            with open(os.path.join(plugin_dir, 'agents', f'{nombre_sub}.md'), 'w', encoding='utf-8') as f:
+                f.write(generar_subagente(rol_sub, trigger, manifest.get('role', agent_name), body))
+
+    with open(os.path.join(plugin_dir, '.claude-plugin', 'plugin.json'), 'w', encoding='utf-8') as f:
+        json.dump({'name': nombre, 'version': version,
+                   'description': 'Agentes Sinergia: ' + ', '.join(triggers)},
+                  f, ensure_ascii=False, indent=2)
+        f.write('\n')
+
+    zip_path = os.path.join(DIST, 'claude', f'plugin-{nombre}.zip')
+    with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as z:
+        for carpeta, _, archivos in os.walk(plugin_dir):
+            for archivo in sorted(archivos):
+                ruta = os.path.join(carpeta, archivo)
+                z.write(ruta, os.path.relpath(ruta, plugin_dir))
+    print(f'✓ {plugin_dir} ({len(agents)} skills, {len(subagentes)} subagentes)')
+    print(f'✓ {zip_path}')
 
 
 def validar_todo():
@@ -392,7 +481,8 @@ def escribir_contexto_mapa(contexto_dir, mapa):
     md += '## Comunicación por RabbitMQ\n\n'
     md += '| Origen | Destino | Cola | Para qué |\n|---|---|---|---|\n'
     for c in mapa['rabbitmq']:
-        md += f"| `{c['origen']}` | {f"`{c['destino']}`" if c.get('destino') else 'Consumidor no localizado'} | `{c['cola']}` | {c['para_que']} |\n"
+        destino = f"`{c['destino']}`" if c.get('destino') else 'Consumidor no localizado'
+        md += f"| `{c['origen']}` | {destino} | `{c['cola']}` | {c['para_que']} |\n"
     md += '\n'
 
     md += '## Dónde buscar en el código\n\n'
@@ -460,6 +550,9 @@ def main():
         print(f'Construyendo {agent_name}:')
         build_agent(agent_name)
         print()
+
+    # Plugin de Claude (terminal y escritorio)
+    construir_plugin_claude(agents, version)
 
     # Generar contexto (AGENTS.md, CLAUDE.md)
     contexto_dir = os.path.join(DIST, 'contexto')

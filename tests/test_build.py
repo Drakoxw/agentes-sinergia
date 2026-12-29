@@ -5,10 +5,12 @@ import sys
 import json
 import tempfile
 import shutil
+import zipfile
 
 SF = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, SF)
 
+import build
 from src.esquema import validar_manifest, cargar_esquema
 
 def test_manifest_invalido_sin_name():
@@ -99,6 +101,54 @@ def test_manifest_valido():
     errores = validar_manifest(manifest, "test", esquema)
     assert len(errores) == 0, "No debe haber errores"
 
+def test_subagentes_por_trigger():
+    """Cada trigger genera un subagente, también los compuestos."""
+    assert build.subagentes_de("@hu") == ["hu"]
+    assert build.subagentes_de("@dev/@qa/@uiux/@sec") == ["dev", "qa", "uiux", "sec"]
+
+def test_nombres_de_subagente():
+    """claude.ai exige 3 caracteres o más; el rol dentro del subagente no cambia."""
+    assert build.nombre_subagente("hu") == "analista-hu"
+    assert build.nombre_subagente("qa") == "qa-tester"
+    assert build.nombre_subagente("dev") == "dev"
+    try:
+        build.nombre_subagente("ab")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Debe rechazar nombres de menos de 3 caracteres")
+    texto = build.generar_subagente("qa", "@dev/@qa/@uiux/@sec", "Roles", "cuerpo")
+    assert "name: qa-tester" in texto and "actúa solo como @qa." in texto
+
+def test_plugin_claude_trae_subagentes():
+    """El plugin lleva agents/<trigger>.md con frontmatter válido, en carpeta y zip."""
+    dist_real = build.DIST
+    with tempfile.TemporaryDirectory() as tmp:
+        build.DIST = tmp
+        try:
+            agentes = sorted(os.listdir(build.SRC))
+            for a in agentes:
+                destino = os.path.join(tmp, "codex", "skills", a)
+                os.makedirs(destino)
+                shutil.copy(os.path.join(build.SRC, a, "SKILL.md"), destino)
+            build.construir_plugin_claude(agentes, "0.0.0")
+        finally:
+            build.DIST = dist_real
+
+        esperados = set()
+        for a in agentes:
+            with open(os.path.join(build.SRC, a, "manifest.yaml"), encoding="utf-8") as f:
+                esperados.update(build.nombre_subagente(r) for r in build.subagentes_de(build.parse_simple_yaml(f.read())["trigger"]))
+        carpeta = os.path.join(tmp, "claude", "agentes-sinergia", "agents")
+        assert set(os.listdir(carpeta)) == {f"{n}.md" for n in esperados}
+        for n in esperados:
+            with open(os.path.join(carpeta, f"{n}.md"), encoding="utf-8") as f:
+                fm, body = build.parse_frontmatter(f.read())
+            assert fm.get("name") == n and fm.get("description"), f"Frontmatter inválido en {n}"
+            assert "Modo subagente" in body, f"Faltan las reglas de subagente en {n}"
+        with zipfile.ZipFile(os.path.join(tmp, "claude", "plugin-agentes-sinergia.zip")) as z:
+            assert {f"agents/{n}.md" for n in esperados} <= set(z.namelist())
+
 if __name__ == "__main__":
     test_manifest_invalido_sin_name()
     test_manifest_invalido_trigger_mal()
@@ -106,4 +156,7 @@ if __name__ == "__main__":
     test_manifest_invalido_category_mala()
     test_manifest_invalido_tags_vacias()
     test_manifest_valido()
+    test_subagentes_por_trigger()
+    test_nombres_de_subagente()
+    test_plugin_claude_trae_subagentes()
     print("✓ Todos los tests de esquemas pasaron")
