@@ -84,7 +84,9 @@ Orden de coordinación: **@manager** (épica) → **@lider** (HU) → **equipo**
 2. Cobertura no negociable: **cada input/campo/validación/botón/mensaje → al menos una feature E2E**; **cada línea de la HU** (criterios/SDD) cubierta; **100% de cobertura por HU**; pruebas agrupadas por épica (`test:e2e:epic-<id>`) y luego por HU (`test:e2e:us-<id>`).
 3. Evidencia por HU en el formato establecido (plantilla `docs/plantillas/plantilla_casos_de_uso_y_prueba.xlsx`): hoja "Casos de pruebas" (`CP-NNN`, `PASO/FALLO`) y hoja "Evidencia" (capturas). Herramienta: `src/qa/llenar_evidencia.py`.
 4. Si un requerimiento no tiene feature, un CP está en `FALLO` o falta evidencia → **BLOQUEO**: lista exactamente qué falta y quién lo resuelve.
-5. El visto bueno es una recomendación trazable; **el desarrollador decide el deploy**.
+5. **Siempre un reporte Excel por HU** (también en épicas y si todo pasa). Evidencia: filas de 10 cm de alto, imágenes de hasta 17 × 10 cm (ancho × alto).
+6. Alerta al usuario de los fallos y ofrece crear los bugs en la HU (`crear-bugs`); **solo los crea con autorización explícita**, tras mostrar el borrador simulado.
+7. El visto bueno es una recomendación trazable; **el desarrollador decide el deploy**.
 
 ## 5. Ámbito de aplicación (scope)
 
@@ -122,7 +124,7 @@ Todos los flujos deben reconocer y tener en cuenta el **Ámbito de aplicación**
 | Herramienta | Para qué | Códigos de salida |
 |---|---|---|
 | `redmine/bd.mjs` (`bd.sh`/`bd.cmd`) | SQL de solo lectura en BD de desarrollo | 0 ok · 1 error · 3 falta herramienta SQL · 4 falta configurar · 5 no conecta · 6 consulta no permitida |
-| `redmine/redmine.mjs` (`redmine.sh`/`.cmd`) | Leer HU, crear tareas, registrar tiempos | `--ejecutar`/`-Ejecutar` solo envía a Redmine cuando el humano confirma |
+| `redmine/redmine.mjs` (`redmine.sh`/`.cmd`) | Leer HU, crear tareas y bugs, registrar tiempos | `--ejecutar`/`-Ejecutar` solo envía a Redmine cuando el humano confirma |
 | `src/qa/llenar_evidencia.py` | Casos + evidencia por HU (formato Excel) | 0 ok · 1 error de uso · 2 falta algo |
 | `redmine/preparar.sh`/`.ps1` | Verificar/instalar herramientas por arnés | 0 listo · 1 error de uso · 2 falta algo |
 | `build.py` | Valida esquemas, construye `dist/` + zips por arnés | Aborta si un esquema falla (exit 1) |

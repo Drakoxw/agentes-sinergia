@@ -72,6 +72,65 @@ def test_happy_path():
         assert len(ws_ev._images) >= 1, "no se incrustó la captura de evidencia"
 
 
+def _caso(**extra):
+    return {'id': 'CP-001', 'nombre': 'Guardar', 'prioridad': 'Alta', 'precondiciones': '-',
+            'pasos': '1. x', 'esperado': 'guarda', 'obtenido': 'guarda', 'estado': 'PASO', **extra}
+
+
+def _correr(tmp, hu, casos):
+    casos_path = os.path.join(tmp, 'casos.json')
+    with open(casos_path, 'w', encoding='utf-8') as f:
+        json.dump(casos, f, ensure_ascii=False)
+    salida = os.path.join(tmp, 'out.xlsx')
+    env = {**os.environ, 'PYTHONIOENCODING': 'utf-8'}
+    r = subprocess.run([sys.executable, SCRIPT, '--hu', hu, '--casos', casos_path, '--salida', salida],
+                       capture_output=True, text=True, encoding='utf-8', env=env)
+    return r, salida
+
+
+def test_medidas_evidencia():
+    """Filas de 10 cm e imágenes de hasta 17 x 10 cm, sin deformar ni salirse de la fila."""
+    cm = 360000  # EMU por cm
+    with tempfile.TemporaryDirectory() as tmp:
+        medidas = [(1700, 1000), (1920, 1080), (400, 800), (170, 100)]
+        rutas = [_crear_png(os.path.join(tmp, f'{i}.png'), *m) for i, m in enumerate(medidas)]
+        r, salida = _correr(tmp, '66612', [_caso(evidencia=rutas)])
+        assert r.returncode == 0, r.stderr
+        ws = load_workbook(salida)['Evidencia']
+        assert len(ws._images) == len(medidas)
+        for img, (ancho, alto) in zip(ws._images, medidas):
+            fila = img.anchor._from.row + 1
+            alto_fila = ws.row_dimensions[fila].height / 72 * 2.54
+            assert abs(alto_fila - 10) < 0.01, f"alto de fila: {alto_fila} cm"
+            w, h = img.anchor.ext.width / cm, img.anchor.ext.height / cm
+            assert w <= 17.001 and h <= 10.001, f"imagen de {w} x {h} cm"
+            assert abs(w - 17) < 0.001 or abs(h - 10) < 0.001, "la imagen no aprovecha el espacio"
+            assert abs(w / h - ancho / alto) < 0.001, "la imagen quedó deformada"
+        assert abs(ws._images[0].anchor.ext.width / cm - 17) < 0.001
+        assert abs(ws._images[0].anchor.ext.height / cm - 10) < 0.001
+
+
+def test_alerta_de_fallos():
+    """La alerta aparece solo si hay casos en FALLO."""
+    with tempfile.TemporaryDirectory() as tmp:
+        r, _ = _correr(tmp, '66612', [_caso(), _caso(id='CP-002', estado='FALLO', obtenido='error 500')])
+        assert r.returncode == 0, r.stderr
+        assert 'ALERTA: 1 caso(s) en FALLO' in r.stdout and 'CP-002' in r.stdout and 'error 500' in r.stdout
+        assert 'CP-001' not in r.stdout
+        r, _ = _correr(tmp, '66612', [_caso()])
+        assert 'ALERTA' not in r.stdout
+
+
+def test_un_reporte_por_hu():
+    """No se mezclan casos de otra HU ni se aceptan varias HU en --hu."""
+    with tempfile.TemporaryDirectory() as tmp:
+        r, salida = _correr(tmp, '66612', [_caso(caso_uso='US-66612'), _caso(caso_uso='US-70000')])
+        assert r.returncode == 2 and '70000' in r.stderr, r.stderr
+        assert not os.path.exists(salida)
+        r, _ = _correr(tmp, '66612,70000', [_caso()])
+        assert r.returncode == 1, r.stderr
+
+
 def test_imagen_faltante_exit_2():
     """Una evidencia que no existe sale con código 2."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -112,6 +171,9 @@ def test_campo_faltante_exit_2():
 
 if __name__ == '__main__':
     test_happy_path()
+    test_medidas_evidencia()
+    test_alerta_de_fallos()
+    test_un_reporte_por_hu()
     test_imagen_faltante_exit_2()
     test_json_invalido_exit_1()
     test_campo_faltante_exit_2()

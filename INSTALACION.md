@@ -76,6 +76,15 @@ Instala los 16 agentes de una vez. El plugin queda en tu cuenta de Claude y lo u
 
 Para actualizar: sube la versión en `package.json` y repite los pasos. El plugin nuevo reemplaza al anterior.
 
+**`/` o `@` en Claude Code.** El plugin trae cada agente de las dos formas:
+
+| Forma | Ejemplo | Cuándo |
+|---|---|---|
+| Skill (`/`) | `/agentes-sinergia:flujo-hu 78607` | Trabaja en tu conversación y puede preguntarte. Úsala para los flujos con aprobaciones: `manager`, `lider`, `flujo-hu`, `flujo-analista`, `analista-hu`, `registro` |
+| Subagente (`@`) | escribe `@`, busca `analista-hu`, `auditor`, `dev`… y elígelo en el menú | Trabaja aparte y devuelve un informe. Sirve para tareas cerradas, como `auditor`, `sec` o `qa-plan`. Si necesita una aprobación, se detiene y te la pide en el informe |
+
+Los subagentes llevan el nombre del trigger (`flujo`, `dev`, `uiux`, `sec`…), salvo dos: `@hu` es `analista-hu` y `@qa` es `qa-tester`, porque claude.ai exige al menos 3 caracteres. `build.py` los genera desde `src/agentes/`; no los edites en `dist/`.
+
 ### Comprueba que quedaron
 Abre un chat nuevo y escribe `/`. En la lista deben aparecer las siete skills. También puedes buscarlas en **+ → Plugins** dentro del chat.
 

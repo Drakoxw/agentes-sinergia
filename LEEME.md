@@ -152,6 +152,7 @@ Ejecútalos en tu carpeta `redmine` con `./redmine.sh <acción>`. Así es en Lin
 | `leer-hu <id>` | Descarga la HU a `hu/<id>.md` para que la lean los agentes, con lo que la bloquea en Redmine y las listas que menciona; deja en `hu/<id>-listas.sql` las consultas para verificar esas listas | No |
 | `sprints` | Lista los sprints del proyecto | No |
 | `crear-tareas <archivo>` | Crea las tareas que propuso `@hu` (`pendientes/tareas-*.json`) | Solo con `--ejecutar` |
+| `crear-bugs <archivo>` | Crea en la HU los bugs que encontró `@qa-integral` y tú autorizaste (`pendientes/bugs-*.json`) | Solo con `--ejecutar` |
 | `registrar-tiempos <archivo>` | Carga las horas que preparó `@registro` | Solo con `--ejecutar` |
 | `revisar-agile [ids]` | Muestra el sprint y los story points de tus tareas | No |
 | `actualizar-agile <archivo>` | Asigna el sprint y los story points (`pendientes/agile-*.json`) | Solo con `--ejecutar` |
@@ -228,7 +229,7 @@ El kit se construye y se prueba desde la raíz con npm (requiere Node ≥ 20 y P
 - **Contratos** (`contratos/`): esquema de manifiestos, catálogo de repositorios (`repositorios.json` + `esquema-repositorios.json`), mapa de ecosistema (`mapa-ecosistema.json`), códigos de salida (`codigos.json`: 0 ok · 1 error · 2 falta algo · 3 falta herramienta SQL · 4 falta configurar · 5 no conecta · 6 consulta no permitida) y descripción de las herramientas (`herramientas.json`).
 - **Telemetría** (`logs/telemetry.json`): registro append-only local de cada build y eval (versión, estado, conteos). Nunca sale del kit.
 - **Reportes** (`reports/`): `build-report.md` y `eval-report.md`, legibles por humanos.
-- **Versión**: semver en el `package.json` raíz (actualmente 1.1.0); cada registro de telemetría lleva la versión con la que se corrió.
+- **Versión**: semver en el `package.json` raíz (actualmente 1.3.1); cada registro de telemetría lleva la versión con la que se corrió.
 
 Los evals golden usan los SQL de los POC reales (78796, 78797 y 78607). El caso de mutación (`78797-mutacion`) verifica que una consulta no permitida salga con código 6 **antes** de conectar a la base.
 
@@ -252,6 +253,6 @@ El SDK incluye un equipo de análisis y calidad coordinado por @flujo-analista:
 - **@dbml**: base de datos en DBML
 - **@qa-plan**: elabora planes de pruebas
 - **@qa-auto**: genera scripts de automatización
-- **@qa-integral**: última muralla antes de producción — da el visto bueno o el bloqueo del deploy (cobertura E2E 100% por HU + evidencia en el formato de casos de prueba)
+- **@qa-integral**: última muralla antes de producción — da el visto bueno o el bloqueo del deploy (cobertura E2E 100% por HU + evidencia en el formato de casos de prueba). Genera siempre un Excel por HU, te avisa de los fallos y, solo si lo autorizas, crea los bugs en Redmine
 
 Ver `docs/propuesta-equipo-analisis-calidad.md` para más detalles.

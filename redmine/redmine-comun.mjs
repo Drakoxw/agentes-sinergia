@@ -12,6 +12,13 @@ export const Cfg = {
   UserId: null, // se detecta solo con la API key
   UserName: '',
   TrackerTarea: 21, // Tarea
+  TrackerBug: 27, // Bugs
+  // Campos personalizados que llevan los bugs. proyecto: solo se exige en ese proyecto
+  CamposBug: [
+    { clave: 'bloqueante', id: 58, nombre: 'Bloqueante' },
+    { clave: 'team', id: 66, nombre: 'Team', proyecto: 117 },
+    { clave: 'modulo', id: 7, nombre: 'Módulo', proyecto: 97 },
+  ],
   PrioridadNormal: 2, // Medio (Normal)
   ProyectoDefecto: 117, // ALE HIS
 };

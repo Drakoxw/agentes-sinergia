@@ -87,6 +87,25 @@ Al empezar un sprint nuevo, agrega aquí la tarea de reuniones de ese sprint.
 ```
 `proyecto_id` es opcional (se toma el del padre). `status_id` es opcional (Redmine pone el de defecto).
 
+## Formato de `pendientes/bugs-*.json`
+Lo arma `@qa-integral`; solo se envía con autorización del usuario (`./redmine.sh crear-bugs <archivo>`; simula sin `--ejecutar`).
+```json
+[
+  {
+    "hu_id": 66612,
+    "cp_id": "CP-002",
+    "subject": "La fecha se guarda en UTC y no en hora local",
+    "description": "Pasos, esperado, obtenido y evidencia",
+    "bloqueante": false,
+    "team": "Vikings",
+    "prioridad_id": 2
+  }
+]
+```
+- El bug queda como hijo de la HU, con el título `[CP-002] ...`. Si la HU ya tiene un bug de ese caso, no se duplica.
+- Campos personalizados: `bloqueante` (58), `team` (66, obligatorio en ALE HIS) y `modulo` (7, obligatorio en Desarrollo ALERP).
+- `asignado_a_id`, `team` y `modulo` son opcionales si la HU los tiene. Lo que falte sale como error: hay que preguntarlo.
+
 ## Formato de `pendientes/tiempos-*.json`
 Cada fila lleva **`issue_id`** (N° de tarea) **o** **`hu_id`** (N° de HU).
 Con `hu_id`, el script busca la tarea hija de la HU; si no tiene, la **crea** (nombre `tarea_subject`, o "FRONTEND" por defecto) y le registra el tiempo.

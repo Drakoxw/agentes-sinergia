@@ -1,6 +1,6 @@
 {
   "name": "sinergia-software-factory",
-  "version": "1.1.0",
+  "version": "1.3.1",
   "description": "SDK de IA Sinergia: agentes portables (Claude/Codex/OpenCode/Hermes) + CLI Redmine + herramienta SQL de solo lectura",
   "private": true,
   "scripts": {
@@ -8,8 +8,8 @@
     "eval": "python evals/eval.py",
     "bootstrap": "bash redmine/preparar.sh --evals",
     "diagramas": "python docs/diagramas/generar_diagramas.py",
-    "test": "python build.py && python evals/eval.py && python tests/test_build.py && python tests/test_repositorios.py && node tests/test_redmine.mjs && python tests/test_preparar.py && python tests/test_codigos.py && python tests/test_evidencia.py",
-    "test:unit": "python tests/test_build.py && python tests/test_repositorios.py && node tests/test_redmine.mjs && python tests/test_preparar.py && python tests/test_codigos.py && python tests/test_evidencia.py"
+    "test": "python build.py && python evals/eval.py && python tests/test_build.py && python tests/test_repositorios.py && node tests/test_redmine.mjs && node tests/test_bugs.mjs && python tests/test_preparar.py && python tests/test_codigos.py && python tests/test_evidencia.py",
+    "test:unit": "python tests/test_build.py && python tests/test_repositorios.py && node tests/test_redmine.mjs && node tests/test_bugs.mjs && python tests/test_preparar.py && python tests/test_codigos.py && python tests/test_evidencia.py"
   },
   "engines": {
     "node": ">=20"

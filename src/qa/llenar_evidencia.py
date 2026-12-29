@@ -32,17 +32,24 @@ Hojas generadas:
     resultado obtenido, PASO/FALLO).
   - "Evidencia": cada caso enlaza su ID/Nombre por fórmula
     (='Casos de pruebas'!A<n> / !B<n>); las capturas se pegan en filas con
-    B:Z combinado (una fila por captura).
+    B:Z combinado (una fila por captura). Cada fila de captura mide 10 cm de
+    alto y la imagen ocupa hasta 17 cm de ancho x 10 cm de alto, sin deformarse.
+
+Un reporte por HU: --hu recibe un solo número y se rechazan los casos cuyo
+`caso_uso` (US-<id>) sea de otra HU. Al terminar lista los casos en FALLO.
 
 Códigos de salida: 0 ok · 1 error de uso · 2 falta algo (archivo, caso o imagen).
 """
 import argparse
 import json
 import os
+import re
 import sys
 
 from openpyxl import Workbook
 from openpyxl.drawing.image import Image as XLImage
+from openpyxl.drawing.spreadsheet_drawing import AnchorMarker, OneCellAnchor
+from openpyxl.drawing.xdr import XDRPositiveSize2D
 from openpyxl.styles import Alignment, Font
 
 # Anchos de columna tomados de la plantilla plantilla_casos_de_uso_y_prueba.xlsx
@@ -55,10 +62,21 @@ CAMPOS_REQUERIDOS = ['id', 'nombre', 'prioridad', 'precondiciones', 'pasos',
                      'esperado', 'obtenido', 'estado']
 ESTADOS_VALIDOS = {'PASO', 'FALLO'}
 PRIORIDADES_VALIDAS = {'Alta', 'Media', 'Baja'}
-ALTURA_EVIDENCIA = 150  # puntos de alto de la fila de evidencia (una captura)
+ALTURA_EVIDENCIA = 283.5  # puntos = 10 cm: alto de la fila de evidencia (una captura)
+EMU_POR_CM = 360000
+IMAGEN_ANCHO_CM = 17
+IMAGEN_ALTO_CM = 10
 
 
-def validar_casos(casos):
+def anclar_imagen(img, fila):
+    """Ancla la imagen en B<fila>, al mayor tamaño que quepa en 17 x 10 cm sin deformarla."""
+    escala = min(IMAGEN_ANCHO_CM * EMU_POR_CM / img.width, IMAGEN_ALTO_CM * EMU_POR_CM / img.height)
+    tam = XDRPositiveSize2D(round(img.width * escala), round(img.height * escala))
+    img.anchor = OneCellAnchor(_from=AnchorMarker(col=1, row=fila - 1), ext=tam)
+    return img
+
+
+def validar_casos(casos, hu):
     """Devuelve lista de errores de los casos (vacía = todo válido)."""
     errores = []
     for i, caso in enumerate(casos):
@@ -71,6 +89,9 @@ def validar_casos(casos):
         estado = caso.get('estado', '')
         if estado and estado not in ESTADOS_VALIDOS:
             errores.append(f"caso[{i}] estado '{estado}' no es PASO/FALLO")
+        otra = re.search(r'\b(?:US|HU)[\s#-]*(\d+)', str(caso.get('caso_uso') or ''), re.IGNORECASE)
+        if otra and otra.group(1) != hu:
+            errores.append(f"caso[{i}] es de la HU {otra.group(1)}, no de la {hu}: genera un reporte por HU")
         prioridad = caso.get('prioridad', '')
         if prioridad and prioridad not in PRIORIDADES_VALIDAS:
             errores.append(f"caso[{i}] prioridad '{prioridad}' no es Alta/Media/Baja")
@@ -121,15 +142,7 @@ def construir(casos, salida):
         for img_path in caso.get('evidencia', []) or []:
             ws_ev.merge_cells(start_row=row, start_column=2, end_row=row, end_column=26)
             ws_ev.row_dimensions[row].height = ALTURA_EVIDENCIA
-            img = XLImage(img_path)
-            try:
-                if img.height and img.height > 140:
-                    ratio = 140.0 / img.height
-                    img.height = 140
-                    img.width = max(1, int((img.width or 0) * ratio))
-            except Exception:
-                pass
-            ws_ev.add_image(img, f"B{row}")
+            ws_ev.add_image(anclar_imagen(XLImage(img_path), row))
             row += 1
         row += 1  # separador entre casos
 
@@ -146,6 +159,9 @@ def main():
                     help='archivo .xlsx de salida (default temp/_Casos_de_uso_y_prueba_<hu>.xlsx)')
     args = ap.parse_args()
 
+    if not re.fullmatch(r'\d+', args.hu):
+        print(f"✗ 1: --hu debe ser el número de una sola HU (un reporte por HU): {args.hu}", file=sys.stderr)
+        return 1
     if not os.path.isfile(args.casos):
         print(f"✗ 2: no existe el archivo de casos: {args.casos}", file=sys.stderr)
         return 2
@@ -159,7 +175,7 @@ def main():
         print("✗ 2: casos.json debe ser una lista no vacía de casos", file=sys.stderr)
         return 2
 
-    errores = validar_casos(casos)
+    errores = validar_casos(casos, args.hu)
     if errores:
         for e in errores:
             print(f"✗ 2: {e}", file=sys.stderr)
@@ -179,6 +195,14 @@ def main():
         return 1
 
     print(f"✓ Evidencia generada: {salida} ({len(casos)} casos de prueba)")
+    fallos = [c for c in casos if c['estado'] == 'FALLO']
+    if fallos:
+        print(f"\n⚠ ALERTA: {len(fallos)} caso(s) en FALLO en la HU {args.hu}")
+        for c in fallos:
+            print(f"  - {c['id']} [{c['prioridad']}] {c['nombre']}")
+            print(f"      esperado: {c['esperado']}")
+            print(f"      obtenido: {c['obtenido']}")
+            print(f"      evidencia: {', '.join(c.get('evidencia') or []) or 'SIN CAPTURA'}")
     return 0
 
 
