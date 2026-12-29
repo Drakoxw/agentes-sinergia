@@ -7,7 +7,11 @@ casos de prueba (CP-NNN) y las evidencias (capturas) antes del visto bueno de
 deploy a producción.
 
 Uso:
-  python src/qa/llenar_evidencia.py --hu 66612 --casos casos.json [--salida archivo.xlsx]
+  python src/qa/llenar_evidencia.py --hu 66612 --casos casos.json --epica 66600 [--carpeta <ruta>]
+
+Guarda <carpeta>/Epica-<id>/_Casos_de_uso_y_prueba_<hu>.xlsx. Sin --carpeta usa el
+escritorio del usuario; sin --epica, la subcarpeta Sin-epica. Si el reporte ya existe
+crea otro numerado (_2, _3...) y no lo sobrescribe. --salida fija la ruta exacta.
 
 `casos.json` es una lista de casos:
   [
@@ -44,6 +48,7 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import sys
 
 from openpyxl import Workbook
@@ -66,6 +71,44 @@ ALTURA_EVIDENCIA = 283.5  # puntos = 10 cm: alto de la fila de evidencia (una ca
 EMU_POR_CM = 360000
 IMAGEN_ANCHO_CM = 17
 IMAGEN_ALTO_CM = 10
+
+
+def escritorio():
+    """Carpeta del escritorio del usuario, en su idioma (Escritorio, Desktop...)."""
+    home = os.path.expanduser('~')
+    candidatas = []
+    if sys.platform == 'win32':
+        # El registro da la ruta real aunque OneDrive haya movido el escritorio
+        try:
+            import winreg
+            clave = r'Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders'
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, clave) as k:
+                candidatas.append(os.path.expandvars(winreg.QueryValueEx(k, 'Desktop')[0]))
+        except OSError:
+            pass
+    elif sys.platform != 'darwin':
+        try:
+            r = subprocess.run(['xdg-user-dir', 'DESKTOP'], capture_output=True, text=True)
+            candidatas.append(r.stdout.strip())
+        except OSError:
+            pass
+    candidatas += [os.path.join(home, n) for n in ('Desktop', 'Escritorio')]
+    for c in candidatas:
+        # xdg-user-dir responde la carpeta personal cuando no hay escritorio configurado
+        if c and os.path.isdir(c) and os.path.realpath(c) != os.path.realpath(home):
+            return c
+    return None
+
+
+def ruta_reporte(carpeta, epica, hu):
+    """Ruta libre del reporte de la HU dentro de la carpeta de su épica (la crea si falta)."""
+    destino = os.path.join(carpeta, f'Epica-{epica}' if epica else 'Sin-epica')
+    os.makedirs(destino, exist_ok=True)
+    base = os.path.join(destino, f'_Casos_de_uso_y_prueba_{hu}')
+    ruta, n = f'{base}.xlsx', 2
+    while os.path.exists(ruta):
+        ruta, n = f'{base}_{n}.xlsx', n + 1
+    return ruta
 
 
 def anclar_imagen(img, fila):
@@ -155,12 +198,17 @@ def main():
         description='Llena el formato de casos de prueba y evidencia por HU (@qa-integral).')
     ap.add_argument('--hu', required=True, help='ID de la HU (ej. 66612)')
     ap.add_argument('--casos', required=True, help='ruta a casos.json')
-    ap.add_argument('--salida',
-                    help='archivo .xlsx de salida (default temp/_Casos_de_uso_y_prueba_<hu>.xlsx)')
+    ap.add_argument('--epica', help='ID de la épica de la HU (subcarpeta Epica-<id>)')
+    destino = ap.add_mutually_exclusive_group()
+    destino.add_argument('--carpeta', help='carpeta donde guardar los reportes (default: el escritorio)')
+    destino.add_argument('--salida', help='archivo .xlsx exacto; ignora --epica y sobrescribe')
     args = ap.parse_args()
 
     if not re.fullmatch(r'\d+', args.hu):
         print(f"✗ 1: --hu debe ser el número de una sola HU (un reporte por HU): {args.hu}", file=sys.stderr)
+        return 1
+    if args.epica and not re.fullmatch(r'\d+', args.epica):
+        print(f"✗ 1: --epica debe ser el número de la épica: {args.epica}", file=sys.stderr)
         return 1
     if not os.path.isfile(args.casos):
         print(f"✗ 2: no existe el archivo de casos: {args.casos}", file=sys.stderr)
@@ -181,14 +229,16 @@ def main():
             print(f"✗ 2: {e}", file=sys.stderr)
         return 2
 
-    if args.salida:
-        salida = args.salida
-    else:
-        raiz = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-        carpeta_temp = os.path.join(raiz, 'temp')
-        os.makedirs(carpeta_temp, exist_ok=True)
-        salida = os.path.join(carpeta_temp, f"_Casos_de_uso_y_prueba_{args.hu}.xlsx")
+    if not args.salida:
+        carpeta = os.path.abspath(os.path.expanduser(args.carpeta)) if args.carpeta else escritorio()
+        if not carpeta:
+            print("✗ 2: no encontré el escritorio: indica la carpeta con --carpeta", file=sys.stderr)
+            return 2
+        if not os.path.isdir(carpeta):
+            print(f"✗ 2: no existe la carpeta: {carpeta}", file=sys.stderr)
+            return 2
     try:
+        salida = args.salida or ruta_reporte(carpeta, args.epica, args.hu)
         construir(casos, salida)
     except Exception as e:
         print(f"✗ 1: error al construir el Excel: {e}", file=sys.stderr)

@@ -39,6 +39,12 @@ metadata:
 
 ## Flujo
 
+### Fase 0 — Dónde guardar los reportes
+1. **Preguntar al usuario, antes de empezar**: "¿En qué carpeta guardo los reportes? Si no eliges ninguna, los dejo en tu escritorio". Pregunta una sola vez por ejecución; en una épica, la misma carpeta sirve para todas sus HU. Si el usuario ya la indicó en su mensaje, no preguntes.
+   - Si no elige, dice que da igual o no puedes preguntarle (modo subagente), usa el escritorio: omite `--carpeta` y la herramienta lo encuentra sola.
+   - Si la carpeta no existe, pregunta si la creas o si prefiere otra.
+2. **Identificar la épica de cada HU**: es el `parent` de la HU en `<REDMINE>/hu/<HU>.json` (`./redmine.sh leer-hu <HU>`); confirma leyéndolo que su tracker sea Epic. Si la HU no tiene épica, va en `Sin-epica`; nunca inventes el número.
+
 ### Fase 1 — Análisis de cobertura (SDD + HU)
 1. Leer la HU/SDD completa: extraer **cada línea**, criterio, input/campo, validación y regla de negocio. Nada se omite.
 2. Identificar el **ámbito de aplicación**: el renderizado de formularios puede ser distinto en cada ámbito (ERP Internacional / Legacy / HIS); adaptar el análisis al ámbito correcto.
@@ -62,7 +68,8 @@ metadata:
 1. Por cada HU, **siempre** (aunque todo esté en `PASO`), llenar el formato establecido `plantilla_casos_de_uso_y_prueba.xlsx` (herramienta `src/qa/llenar_evidencia.py`):
    - Hoja **Casos de pruebas**: `ID` (`CP-NNN`), `Nombre del Caso de Prueba`, `Caso de Uso Asociado`, `Prioridad` (Alta/Media/Baja), `Precondiciones`, `Pasos de Prueba` (numerados), `Resultado esperado`, `Resultado Obtenido`, **`PASO/FALLO`**.
    - Hoja **Evidencia**: cada caso enlaza su `ID`/`Nombre` por fórmula (`='Casos de pruebas'!A<n>` / `!B<n>`); la captura se pega en la fila combinada `B:Z` de ese bloque. La herramienta fija las medidas: filas de 10 cm de alto e imágenes de hasta 17 cm de ancho × 10 cm de alto, sin deformarlas. No las cambies a mano.
-   - Comando, desde la raíz del kit: `python3 src/qa/llenar_evidencia.py --hu <id> --casos temp/casos-<id>.json` (Windows: `python`). Deja `temp/_Casos_de_uso_y_prueba_<id>.xlsx`. Córrelo una vez por HU; rechaza casos de otra HU.
+   - Comando, desde la raíz del kit: `python3 src/qa/llenar_evidencia.py --hu <id> --casos temp/casos-<id>.json --epica <id-epica> --carpeta "<carpeta elegida>"` (Windows: `python`). Omite `--carpeta` para usar el escritorio y `--epica` si la HU no tiene épica. Córrelo una vez por HU; rechaza casos de otra HU.
+   - Los reportes quedan **ordenados por épica**: `<carpeta>/Epica-<id-epica>/_Casos_de_uso_y_prueba_<id>.xlsx`. Si ya existe uno, crea otro numerado (`_2`, `_3`…) sin sobrescribirlo. Informa al usuario la ruta exacta que imprime la herramienta y cita ese nombre de archivo en los bugs.
 2. Capturas desde Playwright: la fixture `evidence` adjunta `fallo-pantalla.png` + `fallo-contexto.txt` en fallo; `evidence.capture('nombre')` deja evidencia en verde. Trace/video solo en fallo.
 3. **Un CP por feature/campo**; un CP en `FALLO` o sin evidencia ⇒ la HU no pasa.
 

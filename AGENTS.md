@@ -38,7 +38,7 @@ Reglas de organización:
 - **Los contratos en `contratos/`** son la fuente de verdad (repositorios, mapa, códigos, esquemas). Para ampliar el mapa, edita el JSON y corre `npm run build`.
 - **Los diagramas en `docs/diagramas/`** se generan desde los `SKILL.md`: si modificas un flujo, regenera (`npm run diagramas`). El CI verifica que no haya drift.
 - **Las credenciales solo van en `redmine/.env`** (gitignored). Nunca en el chat, nunca en el repo.
-- **`temp/` es la carpeta temporal**: todo archivo generado transitorio (evidencia, intermedios, salidas desechables) se escribe ahí; nunca en la raíz ni en el repo. Está gitignoreada (solo `.gitkeep` se conserva).
+- **`temp/` es la carpeta temporal**: todo archivo generado transitorio (capturas, intermedios, salidas desechables) se escribe ahí; nunca en la raíz ni en el repo. Está gitignoreada (solo `.gitkeep` se conserva). Excepción: los reportes de `@qa-integral` son entregables y van a la carpeta que elija el usuario (por defecto, su escritorio).
 - `dist/contexto/AGENTS.md` es la **copia portable** que `build.py` genera para los repos objetivo (jerarquía + repos); este `AGENTS.md` de la raíz es la **gobernanza del SDK**.
 
 ## 3. Agentes y jerarquía
@@ -84,7 +84,7 @@ Orden de coordinación: **@manager** (épica) → **@lider** (HU) → **equipo**
 2. Cobertura no negociable: **cada input/campo/validación/botón/mensaje → al menos una feature E2E**; **cada línea de la HU** (criterios/SDD) cubierta; **100% de cobertura por HU**; pruebas agrupadas por épica (`test:e2e:epic-<id>`) y luego por HU (`test:e2e:us-<id>`).
 3. Evidencia por HU en el formato establecido (plantilla `docs/plantillas/plantilla_casos_de_uso_y_prueba.xlsx`): hoja "Casos de pruebas" (`CP-NNN`, `PASO/FALLO`) y hoja "Evidencia" (capturas). Herramienta: `src/qa/llenar_evidencia.py`.
 4. Si un requerimiento no tiene feature, un CP está en `FALLO` o falta evidencia → **BLOQUEO**: lista exactamente qué falta y quién lo resuelve.
-5. **Siempre un reporte Excel por HU** (también en épicas y si todo pasa). Evidencia: filas de 10 cm de alto, imágenes de hasta 17 × 10 cm (ancho × alto).
+5. **Siempre un reporte Excel por HU** (también en épicas y si todo pasa). Evidencia: filas de 10 cm de alto, imágenes de hasta 17 × 10 cm (ancho × alto). Pregunta dónde guardarlos (por defecto, el escritorio) y los ordena en `Epica-<id>/`.
 6. Alerta al usuario de los fallos y ofrece crear los bugs en la HU (`crear-bugs`); **solo los crea con autorización explícita**, tras mostrar el borrador simulado.
 7. El visto bueno es una recomendación trazable; **el desarrollador decide el deploy**.
 

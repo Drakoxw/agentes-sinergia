@@ -131,6 +131,48 @@ def test_un_reporte_por_hu():
         assert r.returncode == 1, r.stderr
 
 
+def _correr_en(tmp, *extra, env=None):
+    casos_path = os.path.join(tmp, 'casos.json')
+    with open(casos_path, 'w', encoding='utf-8') as f:
+        json.dump([_caso()], f, ensure_ascii=False)
+    return subprocess.run([sys.executable, SCRIPT, '--casos', casos_path, *extra], capture_output=True,
+                          text=True, encoding='utf-8', env={**os.environ, 'PYTHONIOENCODING': 'utf-8', **(env or {})})
+
+
+def test_carpeta_y_orden_por_epica():
+    """Los reportes van a la carpeta elegida, por épica, y no se sobrescriben."""
+    with tempfile.TemporaryDirectory() as tmp:
+        destino = os.path.join(tmp, 'Mis reportes')
+        r = _correr_en(tmp, '--hu', '1', '--carpeta', destino)
+        assert r.returncode == 2 and 'no existe la carpeta' in r.stderr, r.stderr
+        os.mkdir(destino)
+        for args in (['--hu', '1', '--epica', '50'], ['--hu', '2', '--epica', '50'],
+                     ['--hu', '3', '--epica', '60'], ['--hu', '4'], ['--hu', '1', '--epica', '50']):
+            r = _correr_en(tmp, *args, '--carpeta', destino)
+            assert r.returncode == 0, r.stderr
+        hay = {os.path.relpath(os.path.join(c, a), destino).replace(os.sep, '/')
+               for c, _, archivos in os.walk(destino) for a in archivos}
+        n = '_Casos_de_uso_y_prueba_'
+        assert hay == {f'Epica-50/{n}1.xlsx', f'Epica-50/{n}1_2.xlsx', f'Epica-50/{n}2.xlsx',
+                       f'Epica-60/{n}3.xlsx', f'Sin-epica/{n}4.xlsx'}, hay
+        assert _correr_en(tmp, '--hu', '1', '--epica', '../x', '--carpeta', destino).returncode == 1
+
+
+def test_escritorio_por_defecto():
+    """Sin --carpeta usa el escritorio del usuario (aquí, una carpeta personal simulada)."""
+    if not sys.platform.startswith('linux'):
+        print('○ Test saltado: simula el escritorio de Linux')
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        env = {'HOME': tmp, 'XDG_CONFIG_HOME': os.path.join(tmp, '.config'), 'PYTHONPATH': os.pathsep.join(p for p in sys.path if p)}
+        r = _correr_en(tmp, '--hu', '1', env=env)
+        assert r.returncode == 2 and '--carpeta' in r.stderr, r.stderr
+        os.mkdir(os.path.join(tmp, 'Escritorio'))
+        r = _correr_en(tmp, '--hu', '1', '--epica', '50', env=env)
+        assert r.returncode == 0, r.stderr
+        assert os.path.isfile(os.path.join(tmp, 'Escritorio', 'Epica-50', '_Casos_de_uso_y_prueba_1.xlsx'))
+
+
 def test_imagen_faltante_exit_2():
     """Una evidencia que no existe sale con código 2."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -174,6 +216,8 @@ if __name__ == '__main__':
     test_medidas_evidencia()
     test_alerta_de_fallos()
     test_un_reporte_por_hu()
+    test_carpeta_y_orden_por_epica()
+    test_escritorio_por_defecto()
     test_imagen_faltante_exit_2()
     test_json_invalido_exit_1()
     test_campo_faltante_exit_2()

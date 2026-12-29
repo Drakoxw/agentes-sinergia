@@ -16,7 +16,7 @@ SDK de IA para la empresa: **7 agentes portables** + herramienta **Redmine** + g
 - Cada input/campo/validación/botón/mensaje debe tener **al menos una feature E2E** (`features/NN-<feature>.spec.ts`).
 - Debes ejecutar pruebas E2E **agrupando la épica y luego las HU** (`npm run test:e2e:epic-<id>`, `npm run test:e2e:us-<id>`).
 - Necesitas **evidencia por HU** en el formato establecido (plantilla `docs/plantillas/plantilla_casos_de_uso_y_prueba.xlsx`: casos `CP-NNN` con `PASO/FALLO` + capturas). Herramienta: `src/qa/llenar_evidencia.py`.
-- Quieres un **reporte Excel por HU**, una **alerta de los fallos** encontrados y, **solo si lo autorizas**, crear los bugs en la HU de Redmine (`crear-bugs`).
+- Quieres un **reporte Excel por HU**, guardado donde elijas (por defecto, tu escritorio) y ordenado por épica, una **alerta de los fallos** encontrados y, **solo si lo autorizas**, crear los bugs en la HU de Redmine (`crear-bugs`).
 - El ámbito de aplicación (scope) afecta el rendering de formularios (ERP Internacional vs Legacy vs HIS): el renderizado se verifica por ámbito.
 - Si un requerimiento no tiene feature, un CP está en `FALLO` o falta evidencia → **BLOQUEO**: lista exactamente qué falta y quién lo resuelve.
 
@@ -261,7 +261,7 @@ El stack está orientado a Ale ERP / Ale HIS (Angular + Spring Boot/NestJS + Pos
   - `Diagrama_Manager.drawio.html` — flujo de @manager (17 pasos)
   - `Diagrama_Flujo_HU.drawio.html` — flujo de @flujo-hu (17 pasos)
   - `Diagrama_Flujo_Analista.drawio.html` — flujo de @flujo-analista (9 pasos)
-  - `Diagrama_QA_Integral.drawio.html` — flujo de @qa-integral (24 pasos)
+  - `Diagrama_QA_Integral.drawio.html` — flujo de @qa-integral (26 pasos)
 
 ## Herramientas
 
