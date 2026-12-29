@@ -481,7 +481,8 @@ def escribir_contexto_mapa(contexto_dir, mapa):
     md += '## Comunicación por RabbitMQ\n\n'
     md += '| Origen | Destino | Cola | Para qué |\n|---|---|---|---|\n'
     for c in mapa['rabbitmq']:
-        md += f"| `{c['origen']}` | {f"`{c['destino']}`" if c.get('destino') else 'Consumidor no localizado'} | `{c['cola']}` | {c['para_que']} |\n"
+        destino = f"`{c['destino']}`" if c.get('destino') else 'Consumidor no localizado'
+        md += f"| `{c['origen']}` | {destino} | `{c['cola']}` | {c['para_que']} |\n"
     md += '\n'
 
     md += '## Dónde buscar en el código\n\n'
