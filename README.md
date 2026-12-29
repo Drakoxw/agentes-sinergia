@@ -4,6 +4,10 @@ SDK de IA para la empresa: **7 agentes portables** + herramienta **Redmine** + g
 
 > La IA propone y tú decides. Ningún agente sube código; los tiempos solo se envían a Redmine cuando tú confirmas.
 
+![Ciclo de desarrollo][Image 1]
+
+[Image 1]: ciclo_de_desarrollo.jpeg
+
 ## Casos de uso: cuándo usar @manager vs @flujo-hu vs @flujo-analista vs @qa-integral
 
 ### Usa `@qa-integral` (QA Integral) cuando:
