@@ -12,6 +12,7 @@ Exit: 0 si todo validó y construyó; 1 si hay errores de esquema.
 import os
 import re
 import json
+import shutil
 import zipfile
 import sys
 import datetime
@@ -161,6 +162,40 @@ def build_agent(agent_name):
             z.write(hermes_skill, f'{agent_name}/SKILL.md')
 
         print(f'  ✓ {zip_path} ({os.path.getsize(zip_path)}B)')
+
+
+def construir_plugin_claude(agents, version):
+    """Genera dist/claude/agentes-sinergia/ (plugin con todos los agentes) y su zip."""
+    nombre = 'agentes-sinergia'
+    plugin_dir = os.path.join(DIST, 'claude', nombre)
+    # Se rehace completo para no arrastrar agentes retirados
+    shutil.rmtree(plugin_dir, ignore_errors=True)
+    os.makedirs(os.path.join(plugin_dir, '.claude-plugin'))
+
+    triggers = []
+    for agent_name in agents:
+        with open(os.path.join(SRC, agent_name, 'manifest.yaml'), encoding='utf-8') as f:
+            triggers.append(parse_simple_yaml(f.read()).get('trigger', f'@{agent_name}'))
+        destino = os.path.join(plugin_dir, 'skills', agent_name)
+        os.makedirs(destino)
+        # La variante codex solo lleva name y description
+        shutil.copyfile(os.path.join(DIST, 'codex', 'skills', agent_name, 'SKILL.md'),
+                        os.path.join(destino, 'SKILL.md'))
+
+    with open(os.path.join(plugin_dir, '.claude-plugin', 'plugin.json'), 'w', encoding='utf-8') as f:
+        json.dump({'name': nombre, 'version': version,
+                   'description': 'Agentes Sinergia: ' + ', '.join(triggers)},
+                  f, ensure_ascii=False, indent=2)
+        f.write('\n')
+
+    zip_path = os.path.join(DIST, 'claude', f'plugin-{nombre}.zip')
+    with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as z:
+        for carpeta, _, archivos in os.walk(plugin_dir):
+            for archivo in sorted(archivos):
+                ruta = os.path.join(carpeta, archivo)
+                z.write(ruta, os.path.relpath(ruta, plugin_dir))
+    print(f'✓ {plugin_dir} ({len(agents)} agentes)')
+    print(f'✓ {zip_path}')
 
 
 def validar_todo():
@@ -460,6 +495,9 @@ def main():
         print(f'Construyendo {agent_name}:')
         build_agent(agent_name)
         print()
+
+    # Plugin de Claude (terminal y escritorio)
+    construir_plugin_claude(agents, version)
 
     # Generar contexto (AGENTS.md, CLAUDE.md)
     contexto_dir = os.path.join(DIST, 'contexto')

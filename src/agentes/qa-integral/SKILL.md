@@ -22,8 +22,9 @@ metadata:
 
 - HU aprobada (SDD) y/o épica aprobada.
 - **Ámbito de aplicación (scope)**: ERP Internacional (`aleerp-frontend-international`), ERP Legacy (`sinergiaerp-frontend` + `sinergiaerp-backend-full`), HIS (`his-frontend-v2` + microfronts). El renderizado de formularios puede ser distinto en cada ámbito.
-- E2E existentes en `<ALE_ERP>/app/e2e/` (estructura épica → HU → feature).
+- E2E existentes en `<ALE_ERP>/e2e/` (estructura épica → HU → feature).
 - Plantilla de casos y evidencia: `docs/plantillas/plantilla_casos_de_uso_y_prueba.xlsx` (formato ya establecido).
+- **Rutas**: `<ALE_ERP>` (carpeta `app` del repo ERP) y `<REDMINE>` salen de `<REDMINE>/config-agentes.md` o de tu memoria ("Rutas del kit de agentes Sinergia"); si faltan, pregúntalas. La raíz del kit es la carpeta que contiene a `<REDMINE>`: `docs/plantillas/` y `src/qa/` son relativas a ella.
 
 ## Salidas
 
@@ -77,7 +78,7 @@ metadata:
 
 ## Referencias
 
-- Ejemplos E2E: `C:\Users\user\Desktop\sinergia\front\aleerp-frontend-international\app\e2e\`
+- Ejemplos E2E: `<ALE_ERP>/e2e/`
 - E2E README (estructura, tags, comandos, evidencia): `aleerp-frontend-international/app/e2e/README.md`
-- Formato casos/evidencia: `plantilla_casos_de_uso_y_prueba.xlsx` (raíz del kit) y herramienta `src/qa/llenar_evidencia.py`
+- Formato casos/evidencia: `docs/plantillas/plantilla_casos_de_uso_y_prueba.xlsx` (relativa a la raíz del kit) y herramienta `src/qa/llenar_evidencia.py`
 - Diagrama: `docs/diagramas/Diagrama_QA_Integral.drawio.html`
