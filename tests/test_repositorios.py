@@ -41,7 +41,7 @@ def test_catalogo_tiene_todo_el_ecosistema():
     assert internac['contexto'] == 'app/AGENTS.md'
     # Backend legacy del ERP, citado en Jenkinsfile/Dockerfile de aleerp-backend-international
     assert repos['sinergiaerp-backend-full']['tipo'] == 'backend'
-    assert repos['sinergiaerp-backend-full']['url'] is None
+    assert repos['sinergiaerp-backend-full']['url'] == CATALOGO['url_base'] + 'sinergiaerp-backend-full'
     # Codependencia legacy: frontend y backend legacy no se mezclan con otros proyectos
     assert repos['sinergiaerp-frontend']['relacion']['repo'] == 'aleerp-frontend-international'
     assert 'codependiente' in repos['sinergiaerp-frontend']['descripcion'].lower()
@@ -55,8 +55,8 @@ def test_catalogo_tiene_todo_el_ecosistema():
                 'his-ms-backend-liquibase', 'his-ms-library'):
         assert rid in repos, f'falta {rid}'
         assert repos[rid]['alcance'], f'{rid} sin alcance'
-    # URLs no confirmadas se marcan con null
-    assert repos['his-mf-odontologia']['url'] is None
+    # Todas las URLs están confirmadas (un repo nuevo sin confirmar llevaría null)
+    assert [rid for rid, r in repos.items() if r['url'] is None] == []
 
 
 def test_politica_seleccion_repos():
@@ -195,6 +195,13 @@ def test_generacion_markdown_y_skills():
         path = os.path.join(SF, 'src', 'agentes', nombre, 'SKILL.md')
         contenido = open(path, encoding='utf-8').read()
         assert '## Mapa de impacto multi-repo (antes de tocar código)' in contenido, path
+        # La tabla copiada en cada agente debe tener los mismos repos y URLs que el catálogo
+        bloque = contenido.split('## Repositorios del ecosistema (catálogo)')[1].split('\n## ')[0]
+        filas = [[c.strip() for c in l.strip('|').split('|')] for l in bloque.splitlines() if l.startswith('| `')]
+        urls = {f[0].strip('`'): f[4] for f in filas}
+        esperadas = {r['id']: r['url'] or '— (URL por confirmar)' for r in CATALOGO['repositorios']}
+        assert urls == esperadas, f'{path}: tabla de repositorios distinta del catálogo'
+        assert f'Los {len(esperadas)} proyectos del ecosistema' in bloque, path
         assert 'puede necesitar o afectar más de un proyecto/repositorio' in contenido, path
         assert '## Antes de tocar código: ramas, contratos API e información de la HU por rol' in contenido, path
         assert 'git checkout develop' in contenido, path

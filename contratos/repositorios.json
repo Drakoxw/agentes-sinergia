@@ -59,7 +59,7 @@
     {
       "id": "sinergiaerp-backend-full",
       "nombre": "Ale ERP Backend (base/legado)",
-      "url": null,
+      "url": "https://git-codecommit.us-east-2.amazonaws.com/v1/repos/sinergiaerp-backend-full",
       "tipo": "backend",
       "ecosistema": "Ale ERP",
       "stack": "PHP, Laravel (backend legacy de Ale ERP)",
@@ -138,7 +138,7 @@
     {
       "id": "his-mf-transversales",
       "nombre": "MF Transversales",
-      "url": null,
+      "url": "https://git-codecommit.us-east-2.amazonaws.com/v1/repos/his-mf-transversales",
       "tipo": "microfront",
       "ecosistema": "ALE HIS",
       "stack": "Angular 20, Native Federation",
@@ -166,7 +166,7 @@
     {
       "id": "his-mf-odontologia",
       "nombre": "MF Odontología",
-      "url": null,
+      "url": "https://git-codecommit.us-east-2.amazonaws.com/v1/repos/his-mf-odontologia",
       "tipo": "microfront",
       "ecosistema": "ALE HIS",
       "stack": "Angular 20, Native Federation",
@@ -191,7 +191,7 @@
     {
       "id": "his-mf-financial",
       "nombre": "MF Financiero",
-      "url": null,
+      "url": "https://git-codecommit.us-east-2.amazonaws.com/v1/repos/his-mf-financial",
       "tipo": "microfront",
       "ecosistema": "ALE HIS",
       "stack": "Angular 20, Native Federation",
@@ -239,7 +239,7 @@
     {
       "id": "his-ms-backend-admisiones",
       "nombre": "Microservicio Admisiones",
-      "url": null,
+      "url": "https://git-codecommit.us-east-2.amazonaws.com/v1/repos/his-ms-backend-admisiones",
       "tipo": "backend",
       "ecosistema": "ALE HIS",
       "stack": "Java 21, Spring Boot 4.0.x, PostgreSQL (esquema his)",
@@ -269,7 +269,7 @@
     {
       "id": "his-ms-backend-agenda",
       "nombre": "Microservicio Agenda",
-      "url": null,
+      "url": "https://git-codecommit.us-east-2.amazonaws.com/v1/repos/his-ms-backend-agenda",
       "tipo": "backend",
       "ecosistema": "ALE HIS",
       "stack": "Java 21, Spring Boot 4.0.x, PostgreSQL (esquema his)",
@@ -356,7 +356,7 @@
     {
       "id": "his-ms-backend-terceros",
       "nombre": "Microservicio Terceros",
-      "url": null,
+      "url": "https://git-codecommit.us-east-2.amazonaws.com/v1/repos/his-ms-backend-terceros",
       "tipo": "backend",
       "ecosistema": "ALE HIS",
       "stack": "Java 21, Spring Boot 4.0.x, PostgreSQL (esquema his)",
@@ -383,7 +383,7 @@
     {
       "id": "his-ms-odontologia",
       "nombre": "Microservicio Odontología",
-      "url": null,
+      "url": "https://git-codecommit.us-east-2.amazonaws.com/v1/repos/his-ms-odontologia",
       "tipo": "backend",
       "ecosistema": "ALE HIS",
       "stack": "Java 21, Spring Boot 4.0.x, PostgreSQL (esquema his)",
@@ -410,7 +410,7 @@
     {
       "id": "his-ms-transversales",
       "nombre": "Microservicio Transversales",
-      "url": null,
+      "url": "https://git-codecommit.us-east-2.amazonaws.com/v1/repos/his-ms-transversales",
       "tipo": "backend",
       "ecosistema": "ALE HIS",
       "stack": "Java 21, Spring Boot 4.0.x, PostgreSQL (esquema his)",
@@ -435,7 +435,7 @@
     {
       "id": "his-ms-financial",
       "nombre": "Microservicio Financiero",
-      "url": null,
+      "url": "https://git-codecommit.us-east-2.amazonaws.com/v1/repos/his-ms-financial",
       "tipo": "backend",
       "ecosistema": "ALE HIS",
       "stack": "Java 21, Spring Boot 4.0.x, WebFlux + R2DBC (reactivo), PostgreSQL",
@@ -460,7 +460,7 @@
     {
       "id": "his-ms-files",
       "nombre": "Microservicio Archivos",
-      "url": null,
+      "url": "https://git-codecommit.us-east-2.amazonaws.com/v1/repos/his-ms-files",
       "tipo": "backend",
       "ecosistema": "ALE HIS",
       "stack": "Java 21, Spring Boot 4.0.x, reactivo, Redis, Oracle Object Storage",
@@ -484,7 +484,7 @@
     {
       "id": "his-prints-api",
       "nombre": "API de Impresión",
-      "url": null,
+      "url": "https://git-codecommit.us-east-2.amazonaws.com/v1/repos/his-prints-api",
       "tipo": "api",
       "ecosistema": "ALE HIS",
       "stack": "NestJS 10, TypeORM con SQL directo, pdfmake, exceljs",
@@ -510,7 +510,7 @@
     {
       "id": "his-ms-backend-liquibase",
       "nombre": "Liquibase (migraciones HIS)",
-      "url": null,
+      "url": "https://git-codecommit.us-east-2.amazonaws.com/v1/repos/his-ms-backend-liquibase",
       "tipo": "soporte",
       "ecosistema": "ALE HIS",
       "stack": "Java, Maven, Liquibase, PostgreSQL",
@@ -532,7 +532,7 @@
     {
       "id": "his-ms-library",
       "nombre": "Sinergia Library (Java)",
-      "url": null,
+      "url": "https://git-codecommit.us-east-2.amazonaws.com/v1/repos/his-ms-library",
       "tipo": "libreria",
       "ecosistema": "ALE HIS",
       "stack": "Java, Maven, publicada en Nexus como sinergia-library",

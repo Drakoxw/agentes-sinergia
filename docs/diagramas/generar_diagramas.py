@@ -193,7 +193,7 @@ def extract_body(text, start, end, max_bullets=3):
 PRE_STEPS = [
     ("Rutas del desarrollador", "Este agente no asume rutas: cada desarrollador tiene las suyas."),
     ("Mapa de impacto multi-repo", "Una HU o épica puede necesitar o afectar más de un proyecto/repositorio."),
-    ("Repositorios del ecosistema", "Los 20 proyectos del ecosistema, con su alcance en código."),
+    ("Repositorios del ecosistema", "Los 21 proyectos del ecosistema, con su alcance en código."),
     ("Antes de tocar código", "Ramas, contratos API e información de la HU por rol."),
     ("Herramientas que necesita", "Node, git, psql, Java, Chrome, clave de Redmine, conexión a la base de desarrollo."),
 ]
