@@ -34,6 +34,7 @@ metadata:
 - Features E2E por cada input/campo/requerimiento sin cobertura.
 - **Un Excel por HU, siempre**: casos de prueba (`CP-NNN`) + evidencias (capturas).
 - **Alerta de fallos** por HU y, si el usuario lo autoriza, los bugs creados en Redmine.
+- **Notificación a Google Chat** cuando el usuario autoriza notificar los bugs/hallazgos de la HU (se pregunta en Fase 5; webhook en `redmine/.env`, ignorado por git; script `src/qa/notificar_chat.py`).
 - Reporte de cobertura por HU (% de inputs/campos/líneas cubiertos y en `PASO`).
 - **Visto bueno o bloqueo de deploy** (decisión final).
 
@@ -41,6 +42,7 @@ metadata:
 
 ### Fase 0 — Dónde guardar los reportes
 1. **Preguntar al usuario, antes de empezar**: "¿En qué carpeta guardo los reportes? Si no eliges ninguna, los dejo en tu escritorio". Pregunta una sola vez por ejecución; en una épica, la misma carpeta sirve para todas sus HU. Si el usuario ya la indicó en su mensaje, no preguntes.
+   - Nunca elijas una carpeta por tu cuenta sin preguntarla. El único default permitido es el escritorio (omitir `--carpeta`); si lo usas, dilo explícitamente en el reporte final y ofrece mover los archivos.
    - Si no elige, dice que da igual o no puedes preguntarle (modo subagente), usa el escritorio: omite `--carpeta` y la herramienta lo encuentra sola.
    - Si la carpeta no existe, pregunta si la creas o si prefiere otra.
 2. **Identificar la épica de cada HU**: es el `parent` de la HU en `<REDMINE>/hu/<HU>.json` (`./redmine.sh leer-hu <HU>`); confirma leyéndolo que su tracker sea Epic. Si la HU no tiene épica, va en `Sin-epica`; nunca inventes el número.
@@ -75,6 +77,7 @@ metadata:
 
 ### Fase 5 — Alerta de fallos y bugs en Redmine
 1. **Alertar al usuario** apenas haya casos en `FALLO`, sin esperar a que los pida. Una tabla por HU con: caso (`CP-NNN`), prioridad, qué se probó, resultado esperado, resultado obtenido y captura. Si no hubo fallos, decirlo en una línea y pasar a la Fase 6.
+   - **Preguntar al usuario** si quiere notificar en Google Chat los bugs/hallazgos de esta HU (junto con la alerta de fallos; una pregunta por HU). Si autoriza, notifica apenas queden confirmados los bugs/hallazgos: `python src/qa/notificar_chat.py --hu <id> --epica <id-epica> --veredicto BLOQUEO --texto "<casos en FALLO y hallazgos>"` (Windows: `python`); usa `--veredicto HALLAZGOS` para hallazgos sin fallos. Un mensaje por HU; nunca incluyas la URL del webhook, tokens, credenciales ni datos reales de pacientes. Si responde que no, no notifiques y dilo en el reporte. Si `redmine/.env` no existe, no preguntes: omite la notificación y dilo en el reporte.
 2. **Preparar el borrador** en `<REDMINE>/pendientes/bugs-<HU>.json`, un bug por caso en `FALLO`, solo con datos de la ejecución real:
    ```json
    [
@@ -105,7 +108,7 @@ metadata:
 2. **Evidencia**: ¿cada HU tiene su Excel y cada caso de prueba tiene su captura en la hoja Evidencia?
 3. **Ámbito**: ¿verificado el renderizado en el ámbito correcto (ERP Internacional / Legacy / HIS)?
 4. Si todo ✅ → **VISTO BUENO para deploy a producción**.
-5. Si algo ❌ → **BLOQUEO**: listar las brechas (features faltantes, CP en `FALLO`, evidencia faltante, ámbito sin verificar), los bugs creados o no autorizados y quién las resuelve. La HU no sale a producción.
+5. Si algo ❌ → **BLOQUEO**: listar las brechas (features faltantes, CP en `FALLO`, evidencia faltante, ámbito sin verificar), los bugs creados o no autorizados y quién las resuelve. La HU no sale a producción. Si el usuario autorizó la notificación al chat (Fase 5), envía el listado de brechas con el mismo script (`--veredicto BLOQUEO`); si no la autorizó, no notifiques.
 
 ## Reglas
 
@@ -113,6 +116,8 @@ metadata:
 - Los agentes **no hacen commit ni deploy**: el visto bueno es una recomendación trazable; el deploy lo decide el desarrollador.
 - Lo único que este agente puede escribir en Redmine son los bugs autorizados en la Fase 5; no cambia estados ni otros campos de la HU.
 - **Datos de prueba inventados**; nunca datos reales de pacientes.
+- **Nunca exponer el webhook de Google Chat**: la URL con key/token vive solo en `redmine/.env` (gitignored) o en la variable `CHAT_WEBHOOK_URL`; el script `src/qa/notificar_chat.py` la lee de ahí. No la pegues en mensajes, bugs ni archivos versionados.
+- **Notificar al chat requiere autorización explícita del usuario** (Fase 5): se le pregunta si quiere notificar los bugs/hallazgos; el silencio o un sí ambiguo no autorizan, igual que los bugs de Redmine.
 - Selectores E2E: `data-testid` como estrategia principal; nunca usar etiquetas i18n ni `formControlName` (cambian con el idioma).
 - Datos dependientes del entorno: `test.skip(condición, motivo)` en runtime; no inventar datos.
 
@@ -121,5 +126,6 @@ metadata:
 - Ejemplos E2E: `<ALE_ERP>/e2e/`
 - E2E README (estructura, tags, comandos, evidencia): `aleerp-frontend-international/app/e2e/README.md`
 - Formato casos/evidencia: `docs/plantillas/plantilla_casos_de_uso_y_prueba.xlsx` (relativa a la raíz del kit) y herramienta `src/qa/llenar_evidencia.py`
+- Notificación Google Chat: script `src/qa/notificar_chat.py`; webhook en `redmine/.env` (gitignored)
 - IDs de Redmine (trackers, proyectos) y formato de `bugs-*.json`: `<REDMINE>/IDS-REDMINE.md`
 - Diagrama: `docs/diagramas/Diagrama_QA_Integral.drawio.html`
