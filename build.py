@@ -115,6 +115,25 @@ def generate_frontmatter(name, description, tags, variant):
     return fm
 
 
+# Definición de dónde buscar las customizaciones del usuario; se inyecta en el cuerpo
+# de cada agente para que todos sepan dónde mirar (carpeta + convención de archivos).
+NOTA_CUSTOMIZACIONES = """
+## Customizaciones del usuario
+
+El usuario puede tener ajustes o preferencias propias para esta herramienta/agente.
+- **Dónde buscar:** la carpeta `customizaciones/` en la raíz del kit (gitignoreada: es local, no se sube al repo).
+- **Qué buscar:** archivos cuyo tema coincida con tu tarea (p. ej. `<tema>-redmine.md`, `<acción>.ps1`). Ejemplo real: `@sinergia-registro` usa `customizaciones/metodologia-tiempos-redmine.md`; la herramienta Redmine puede usar `customizaciones/listar-commits.ps1`.
+- **Si no hay archivo** para tu tarea, actúa con las reglas por defecto del kit; nunca inventes ajustes.
+"""
+
+
+def inyectar_nota_customizaciones(body):
+    """Añade la nota de customizaciones si el cuerpo aún no la menciona."""
+    if 'customizaciones' in body.lower():
+        return body
+    return body.rstrip('\n') + '\n' + NOTA_CUSTOMIZACIONES
+
+
 def build_agent(agent_name):
     """Construye todas las variantes de un agente."""
     src_dir = os.path.join(SRC, agent_name)
@@ -134,6 +153,7 @@ def build_agent(agent_name):
 
     # Parsear frontmatter y cuerpo
     fm, body = parse_frontmatter(skill_content)
+    body = inyectar_nota_customizaciones(body)
     description = fm.get('description', manifest.get('description', ''))
     tags = manifest.get('tags', [])
 
@@ -176,37 +196,36 @@ Te invocaron como subagente de Claude Code con el rol **{trigger}**. {foco}Sigue
 
 
 # claude.ai rechaza el plugin si un subagente tiene menos de 3 caracteres en el nombre.
-# Solo cambia el nombre del subagente: el rol y el trigger siguen siendo @hu y @qa.
-NOMBRES_SUBAGENTE = {'hu': 'analista-hu', 'qa': 'qa-tester'}
-
-
+# Con el prefijo sinergia- todos los roles ya cumplen el mínimo; el chequeo queda por seguridad.
 def nombre_subagente(rol):
-    """Nombre del subagente de un rol: 'qa' -> 'qa-tester', 'dev' -> 'dev'."""
-    nombre = NOMBRES_SUBAGENTE.get(rol, rol)
-    if len(nombre) < 3:
-        raise ValueError(f"El subagente '{nombre}' necesita al menos 3 caracteres: agrégalo a NOMBRES_SUBAGENTE")
-    return nombre
+    """Nombre del subagente de un rol: 'sinergia-qa' -> 'sinergia-qa'."""
+    if len(rol) < 3:
+        raise ValueError(f"El subagente '{rol}' necesita al menos 3 caracteres")
+    return rol
 
 
 def subagentes_de(trigger):
-    """Roles de un trigger: '@dev/@qa' -> ['dev', 'qa']."""
+    """Roles de un trigger: '@sinergia-dev/@sinergia-qa' -> ['sinergia-dev', 'sinergia-qa']."""
     return [t.strip().lstrip('@') for t in trigger.split('/')]
 
 
-def generar_subagente(rol_sub, trigger, rol, body):
+def generar_subagente(rol_sub, trigger, rol, body, interactive=False):
     """Contenido de agents/<nombre_subagente(rol_sub)>.md (formato de subagente de Claude Code)."""
     compartido = len(subagentes_de(trigger)) > 1
     foco = f'Las instrucciones cubren varios roles: actúa solo como @{rol_sub}. ' if compartido else ''
     descripcion = (f'Agente Sinergia @{rol_sub}: {rol}. '
                    'Úsalo solo cuando el usuario lo mencione como subagente con @.')
+    if interactive:
+        descripcion += (f' Este agente tiene flujo interactivo: para el flujo conversacional con aprobaciones 🔒 usa la skill /skill:{rol_sub}; '
+                        'como subagente solo hace trabajo autónomo y se detiene en las preguntas o aprobaciones.')
     return (f'---\nname: {nombre_subagente(rol_sub)}\ndescription: {json.dumps(descripcion, ensure_ascii=False)}\n---\n\n'
             + REGLAS_SUBAGENTE.format(trigger=f'@{rol_sub}', foco=foco)
             + body.lstrip('\n'))
 
 
 def construir_plugin_claude(agents, version):
-    """Genera dist/claude/agentes-sinergia/ (plugin con todos los agentes) y su zip."""
-    nombre = 'agentes-sinergia'
+    """Genera dist/claude/skill/ (plugin con todos los agentes) y su zip."""
+    nombre = 'skill'
     plugin_dir = os.path.join(DIST, 'claude', nombre)
     # Se rehace completo para no arrastrar agentes retirados
     shutil.rmtree(plugin_dir, ignore_errors=True)
@@ -228,13 +247,15 @@ def construir_plugin_claude(agents, version):
         # Subagentes: uno por trigger, para que aparezcan en el menú de @
         with open(os.path.join(SRC, agent_name, 'SKILL.md'), encoding='utf-8') as f:
             _, body = parse_frontmatter(f.read())
+        body = inyectar_nota_customizaciones(body)
+        interactive = str(manifest.get('interactive', 'false')).lower() == 'true'
         for rol_sub in subagentes_de(trigger):
             nombre_sub = nombre_subagente(rol_sub)
             if nombre_sub in subagentes:
                 raise ValueError(f'Subagente repetido: {nombre_sub} ({agent_name})')
             subagentes.append(nombre_sub)
             with open(os.path.join(plugin_dir, 'agents', f'{nombre_sub}.md'), 'w', encoding='utf-8') as f:
-                f.write(generar_subagente(rol_sub, trigger, manifest.get('role', agent_name), body))
+                f.write(generar_subagente(rol_sub, trigger, manifest.get('role', agent_name), body, interactive))
 
     with open(os.path.join(plugin_dir, '.claude-plugin', 'plugin.json'), 'w', encoding='utf-8') as f:
         json.dump({'name': nombre, 'version': version,
@@ -517,6 +538,84 @@ def escribir_contexto_mapa(contexto_dir, mapa):
     return md_path
 
 
+CHANGELOG_PATH = os.path.join(SF, 'CHANGELOG.md')
+VERSION_STATE = os.path.join(LOGS, 'version-state.json')
+
+
+def leer_version_anterior():
+    """Última versión informada por un build previo (logs/version-state.json)."""
+    if os.path.isfile(VERSION_STATE):
+        try:
+            with open(VERSION_STATE, encoding='utf-8') as f:
+                return json.load(f).get('version')
+        except (json.JSONDecodeError, OSError):
+            return None
+    return None
+
+
+def escribir_version(version):
+    os.makedirs(LOGS, exist_ok=True)
+    with open(VERSION_STATE, 'w', encoding='utf-8') as f:
+        json.dump({'version': version}, f, ensure_ascii=False, indent=2)
+
+
+def entrada_changelog(version):
+    """Líneas de CHANGELOG.md para la versión (entre '## [version]' y el siguiente '## ')."""
+    if not os.path.isfile(CHANGELOG_PATH):
+        return []
+    with open(CHANGELOG_PATH, encoding='utf-8') as f:
+        lineas = f.readlines()
+    inicio = None
+    for i, l in enumerate(lineas):
+        if l.startswith(f'## [{version}]'):
+            inicio = i + 1
+            break
+    if inicio is None:
+        return []
+    out = []
+    for l in lineas[inicio:]:
+        if l.startswith('## '):
+            break
+        out.append(l.rstrip('\n'))
+    return out
+
+
+def reportar_cambios(version):
+    """Si la versión cambió respecto al último build informado, muestra el CHANGELOG."""
+    anterior = leer_version_anterior()
+    if anterior is None:
+        escribir_version(version)
+        return
+    if anterior == version:
+        return
+    print()
+    print(f'⚠ Actualización de versión: {anterior} → {version}')
+    print('Cambios (CHANGELOG.md):')
+    for l in entrada_changelog(version):
+        print(f'  {l}')
+    print(f'Versión anterior informada: {anterior}. Detalle completo en CHANGELOG.md.')
+    escribir_version(version)
+
+
+def listar_agentes_por_arnes(hierarchy):
+    """Lista cada agente y cómo ejecutarlo en cada arnés."""
+    print()
+    print('=== Agentes y cómo ejecutarlos en cada arnés ===')
+    for h in hierarchy:
+        name = h['name']
+        trigger = h['trigger']
+        roles = subagentes_de(trigger)
+        sub = ' '.join('@' + r for r in roles)
+        interactive = str(h.get('interactive', 'false')).lower() == 'true'
+        print(f'• {name}  ({trigger})')
+        print(f'    Claude:  /skill:{name}   |   subagente @: {sub}')
+        print(f'    Codex:   ${name}   o   /skills')
+        print(f'    OpenCode/Hermes:  escribe {trigger}   (auto-carga por relevancia)')
+        if interactive:
+            print(f'    ⚠ Flujo interactivo: usa la skill (/skill:{name}) para el flujo conversacional con aprobaciones 🔒; el subagente @ solo para trabajo autónomo (se detiene en las preguntas).')
+    print()
+
+
 def main():
     print('=== Build SDK Sinergia ===')
     version = cargar_version()
@@ -539,6 +638,13 @@ def main():
             print(f'  [{agente}] {e}')
         registrar('build', {'version': version, 'estado': 'fallido', 'errores': len(errores)})
         sys.exit(1)
+
+    # Limpieza de salidas previas (dist/ y agentes/): evita arrastrar zips/carpetas
+    # de nombres viejos (prefijos pendientes). Todo se regenera más abajo.
+    shutil.rmtree(DIST, ignore_errors=True)
+    shutil.rmtree(AGENTES, ignore_errors=True)
+    os.makedirs(DIST, exist_ok=True)
+    print('✓ Limpieza previa de dist/ y agentes/')
 
     agents = [a for a in sorted(os.listdir(SRC)) if os.path.isdir(os.path.join(SRC, a))]
     print(f'✓ Esquemas validados ({len(agents)} agentes, {len(catalogo["repositorios"])} repositorios, '
@@ -571,6 +677,7 @@ def main():
                 'level': manifest.get('level', 'null'),
                 'role': manifest.get('role', ''),
                 'category': manifest.get('category', ''),
+                'interactive': manifest.get('interactive', 'false'),
             })
 
     # Ordenar por nivel (manager=0, lider=1, equipo=2, luego transversales)
@@ -588,10 +695,23 @@ def main():
         agents_md += f"- **{h['name']}** ({h['trigger']}) — {h['role']} [{level_str}]\n"
 
     agents_md += '\n## Orden de coordinación\n\n'
-    agents_md += '1. **@manager** (orquestrador): mapea y valida la épica, coordina al resto.\n'
-    agents_md += '2. **@lider** (management): ejecuta el flujo fase por fase sobre una HU.\n'
-    agents_md += '3. **@equipo** (execution): @dev/@qa/@uiux/@sec ejecutan tareas.\n'
-    agents_md += '4. **Transversales**: @hu/@flujo (análisis), @auditor (calidad), @registro (soporte).\n\n'
+    agents_md += '1. **@sinergia-manager** (orquestrador): mapea y valida la épica, coordina al resto.\n'
+    agents_md += '2. **@sinergia-lider** (management): ejecuta el flujo fase por fase sobre una HU.\n'
+    agents_md += '3. **@sinergia-equipo** (execution): @sinergia-dev/@sinergia-qa/@sinergia-uiux/@sinergia-sec ejecutan tareas.\n'
+    agents_md += '4. **Transversales**: @sinergia-hu/@sinergia-flujo (análisis), @sinergia-auditor (calidad), @sinergia-registro (soporte).\n\n'
+    agents_md += '## Agentes con flujo interactivo (skill conversacional)\n\n'
+    agents_md += ('Estos agentes coordinan con **aprobaciones 🔒** y mantienen el flujo entre agente y usuario. Su forma primaria es la **skill** '
+                  '(`/skill:<name>` o escribir `@<trigger>`): cada fase de decisión se consulta al usuario y espera respuesta. El **subagente** '
+                  '(`@` menú) solo sirve para trabajo autónomo/cerrado; si necesita una aprobación, se detiene y la devuelve en el informe.\n\n'
+                  '- `sinergia-manager`: coordina la épica con aprobación del desarrollador.\n'
+                  '- `sinergia-flujo`: 8 etapas con aprobaciones explícitas (🔒).\n'
+                  '- `sinergia-flujo-analista`: 3 fases con aprobación humana (líder de análisis, PO, líder de QA).\n'
+                  '- `sinergia-qa-integral`: visto bueno/bloqueo de deploy; pregunta dónde guardar la evidencia.\n\n')
+    agents_md += '## Customizaciones del usuario\n\n'
+    agents_md += ('El usuario puede mantener ajustes/preferencias en `customizaciones/` (raíz del kit, **gitignoreado**, local). '
+                  '**Cada agente/herramienta debe revisarlo** antes de actuar y aplicar los ajustes que correspondan a su tarea '
+                  '(p. ej. `@sinergia-registro` usa `metodologia-tiempos-redmine.md`; la herramienta Redmine puede usar `listar-commits.ps1`). '
+                  'Si no hay ajuste para la tarea, usa las reglas por defecto (nunca inventes ajustes).\n\n')
     agents_md += seccion_repositorios(catalogo, mapa)
 
     agents_md_path = os.path.join(contexto_dir, 'AGENTS.md')
@@ -627,10 +747,20 @@ def main():
     for h in hierarchy:
         nivel = 'Transversal' if h['level'] == 'null' else f"Nivel {h['level']}"
         lineas.append(f"| {h['name']} | {nivel} | {h['trigger']} | {h['role']} |\n")
+    lineas.append('\n## Cómo ejecutar cada agente\n\n')
+    for h in hierarchy:
+        roles = subagentes_de(h['trigger'])
+        sub = ' '.join('@' + r for r in roles)
+        interactive = str(h.get('interactive', 'false')).lower() == 'true'
+        marca = ' ⚠ **flujo interactivo**: usa la skill para el flujo conversacional con aprobaciones 🔒; el subagente solo para trabajo autónomo (se detiene en las preguntas).' if interactive else ''
+        lineas.append(f"- **{h['name']}** ({h['trigger']}): Claude `/skill:{h['name']}` o subagente `@{sub}`; Codex `${h['name']}` o `/skills`; OpenCode/Hermes `{h['trigger']}` (auto-carga por relevancia).{marca}\n")
     with open(os.path.join(REPORTS, 'build-report.md'), 'w', encoding='utf-8') as f:
         f.writelines(lineas)
     print('✓ logs/telemetry.json')
     print('✓ reports/build-report.md')
+
+    reportar_cambios(version)
+    listar_agentes_por_arnes(hierarchy)
 
     print('\n=== Build completado ===')
 

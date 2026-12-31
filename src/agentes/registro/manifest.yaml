@@ -1,6 +1,0 @@
-name: registro
-trigger: "@registro"
-level: null
-role: "registro de actividades/tiempos"
-category: support
-tags: ["sinergia", "redmine", "tiempos", "registro"]

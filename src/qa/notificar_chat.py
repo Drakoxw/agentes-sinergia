@@ -48,7 +48,7 @@ def cargar_webhook() -> str:
 def construir_mensaje(args: argparse.Namespace) -> str:
     lineas = []
     if args.hu:
-        encabezado = f'🔔 @qa-integral — HU {args.hu}'
+        encabezado = f'🔔 @sinergia-qa-integral — HU {args.hu}'
         if args.epica:
             encabezado += f' (épica {args.epica})'
         if args.veredicto:

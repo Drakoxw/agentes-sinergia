@@ -1,0 +1,6 @@
+name: "sinergia-equipo"
+trigger: "@sinergia-dev/@sinergia-qa/@sinergia-uiux/@sinergia-sec"
+level: 2
+role: "equipo de desarrollo (dev/qa/uiux/sec)"
+category: execution
+tags: ["sinergia", "redmine", "desarrollo", "qa", "seguridad"]

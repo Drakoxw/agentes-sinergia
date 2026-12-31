@@ -29,10 +29,10 @@ def test_mapa_valido():
 
 
 def test_catalogo_tiene_todo_el_ecosistema():
-    """Los 21 proyectos del catálogo (20 de CONTEXTO-HIS.md + sinergiaerp-backend-full legacy)
+    """Los 22 proyectos del catálogo (20 de CONTEXTO-HIS.md + sinergiaerp-backend-full legacy + sinergiaerp-backend-seed-qa seeders)
     y la relación ERP Internacional / Ale ERP."""
     repos = {r['id']: r for r in CATALOGO['repositorios']}
-    assert len(repos) == 21
+    assert len(repos) == 22
     internac = repos['aleerp-frontend-international']
     ale = repos['sinergiaerp-frontend']
     assert internac['url'] == 'https://git-codecommit.us-east-2.amazonaws.com/v1/repos/aleerp-frontend-international'
@@ -186,7 +186,7 @@ def test_generacion_markdown_y_skills():
     # Los 7 agentes core (coordinadores/flujo) deben reflejar catálogo y mapa multi-repo.
     # Los agentes utilitarios (qa-*, preanalisis, rfp, diseno, diagrama, dbml, flujo-analista)
     # no llevan el catálogo completo; sólo se exige a los core.
-    CORE = {'manager', 'lider', 'equipo', 'analista-hu', 'flujo-hu', 'auditor', 'registro'}
+    CORE = {'sinergia-manager', 'sinergia-lider', 'sinergia-equipo', 'sinergia-hu', 'sinergia-flujo', 'sinergia-auditor', 'sinergia-registro'}
     presentes = {os.path.basename(os.path.dirname(p)) for p in skills}
     faltan = CORE - presentes
     assert not faltan, f"faltan agentes core: {sorted(faltan)}"

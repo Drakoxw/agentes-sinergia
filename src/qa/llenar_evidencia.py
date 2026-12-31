@@ -2,7 +2,7 @@
 """Llena el formato de casos de prueba y evidencia por HU.
 
 Sigue el formato ya establecido en la plantilla `docs/plantillas/plantilla_casos_de_uso_y_prueba.xlsx`.
-El agente @qa-integral usa esta herramienta para generar, por cada HU, los
+El agente @sinergia-qa-integral usa esta herramienta para generar, por cada HU, los
 casos de prueba (CP-NNN) y las evidencias (capturas) antes del visto bueno de
 deploy a producción.
 
@@ -195,7 +195,7 @@ def construir(casos, salida):
 
 def main():
     ap = argparse.ArgumentParser(
-        description='Llena el formato de casos de prueba y evidencia por HU (@qa-integral).')
+        description='Llena el formato de casos de prueba y evidencia por HU (@sinergia-qa-integral).')
     ap.add_argument('--hu', required=True, help='ID de la HU (ej. 66612)')
     ap.add_argument('--casos', required=True, help='ruta a casos.json')
     ap.add_argument('--epica', help='ID de la épica de la HU (subcarpeta Epica-<id>)')

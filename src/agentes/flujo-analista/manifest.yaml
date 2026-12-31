@@ -1,6 +1,0 @@
-name: flujo-analista
-trigger: "@flujo-analista"
-level: null
-role: "flujo de análisis y calidad"
-category: analysis
-tags: ["flujo", "analista", "calidad"]

@@ -1,0 +1,6 @@
+name: "sinergia-diagrama"
+trigger: "@sinergia-diagrama"
+level: 2
+role: "realizar diagramas de flujo"
+category: analysis
+tags: ["diagrama", "analisis"]

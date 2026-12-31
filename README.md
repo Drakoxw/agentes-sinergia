@@ -8,9 +8,9 @@ SDK de IA para la empresa: **7 agentes portables** + herramienta **Redmine** + g
 
 [Image 1]: ciclo_de_desarrollo.jpeg
 
-## Casos de uso: cuándo usar @manager vs @flujo-hu vs @flujo-analista vs @qa-integral
+## Casos de uso: cuándo usar @sinergia-manager vs @sinergia-flujo vs @sinergia-flujo-analista vs @sinergia-qa-integral
 
-### Usa `@qa-integral` (QA Integral) cuando:
+### Usa `@sinergia-qa-integral` (QA Integral) cuando:
 - Necesitas el **visto bueno para el deploy a producción** (o el bloqueo): es la **última muralla infranqueable** y ninguna HU ni épica sale a producción sin pasar por aquí.
 - Necesitas validar **calidad integral** de cada HU, épica o ruta crítica: **100% de cobertura por HU** (cada input/campo, cada línea de la HU, cada criterio del SDD).
 - Cada input/campo/validación/botón/mensaje debe tener **al menos una feature E2E** (`features/NN-<feature>.spec.ts`).
@@ -20,15 +20,15 @@ SDK de IA para la empresa: **7 agentes portables** + herramienta **Redmine** + g
 - El ámbito de aplicación (scope) afecta el rendering de formularios (ERP Internacional vs Legacy vs HIS): el renderizado se verifica por ámbito.
 - Si un requerimiento no tiene feature, un CP está en `FALLO` o falta evidencia → **BLOQUEO**: lista exactamente qué falta y quién lo resuelve.
 
-### Usa `@flujo-analista` (Flujo Analista) cuando:
+### Usa `@sinergia-flujo-analista` (Flujo Analista) cuando:
 - Tienes un **requerimiento completo** (prototipo, no mockup) y necesitas coordinar el equipo de análisis y calidad.
-- Necesitas un **proceso estructurado en 3 fases**: Análisis (@preanalisis, @rfp, @diseno, @diagrama, @dbml), Calidad (@qa-plan, @qa-auto), y Desarrollo (@flujo-hu, @auditor).
-- El agente orquesta el trabajo del equipo de análisis y QA **en paralelo** a @manager y @flujo-hu.
+- Necesitas un **proceso estructurado en 3 fases**: Análisis (@sinergia-preanalisis, @sinergia-rfp, @sinergia-diseno, @sinergia-diagrama, @sinergia-dbml), Calidad (@sinergia-qa-plan, @sinergia-qa-auto), y Desarrollo (@sinergia-flujo, @sinergia-auditor).
+- El agente orquesta el trabajo del equipo de análisis y QA **en paralelo** a @sinergia-manager y @sinergia-flujo.
 - Necesitas que el **Líder de análisis y PO** presenten el requerimiento y aprueben cada fase.
 - El agente coordina la **retroalimentación** y **aprobación** en cada fase antes de pasar a la siguiente.
 - El flujo incluye **decisiones de aprobación** (rombos) en puntos clave: "Líder de análisis aprueba", "PO aprueba", "Líder QA aprueba".
 
-### Usa `@manager` (Gerente de Épica) cuando:
+### Usa `@sinergia-manager` (Gerente de Épica) cuando:
 - Tienes una **épica** con múltiples HU relacionadas y necesitas coordinar todo el alcance.
 - Necesitas **distribuir tareas** entre desarrolladores (ej. "1 back, 1 front, 1 fullstack") y el agente te propone una tabla equitativa evitando bloqueos.
 - Quieres definir el **orden de implementación** de las HU (por dependencias, módulo, roadmap).
@@ -37,7 +37,7 @@ SDK de IA para la empresa: **7 agentes portables** + herramienta **Redmine** + g
 - El agente valida que no mezcles el ERP legacy (`sinergiaerp-frontend` + `sinergiaerp-backend-full`) con otros proyectos.
 - El agente pregunta permanente: cuántos developers hay, cuál es el orden, el diseño de endpoints.
 
-### Usa `@flujo-hu` (Flujo HU) cuando:
+### Usa `@sinergia-flujo` (Flujo HU) cuando:
 - Tienes una **HU individual** y la quieres llevar desde Figma hasta código probado en 8 etapas estructuradas.
 - Necesitas un **proceso paso a paso** con aprobaciones explícetas en las etapas 5, 6 y 7 (contratos, pruebas, implementación).
 - El agente te guía a través de las **8 etapas**: Etapa 0 (preguntas iniciales) hasta Etapa 8 (cierre y matriz de trazabilidad).
@@ -118,24 +118,24 @@ Para ampliar el mapa, edita `contratos/repositorios.json` o `contratos/mapa-ecos
 
 | Agente | Trigger | Para qué |
 |---|---|---|
-| `manager` | `@manager` | Mapea la épica, valida bloqueantes y listas contra la BD; coordina al equipo |
-| `lider` | `@lider` | Pone a trabajar al equipo en orden (análisis, UI/UX, dev, pruebas, seguridad, auditoría) |
-| `equipo` | `@dev` `@qa` `@uiux` `@sec` | Roles sueltos que siguen las reglas del equipo |
-| `analista-hu` | `@hu` | Lee y documenta la HU, propone tareas y las agrega al plan del Excel |
-| `flujo-hu` | `@flujo` | Lleva la HU de Figma al código en 8 etapas con 2 aprobaciones; analiza BD y contrato de API |
-| `auditor` | `@auditor` | Revisa si lo hecho se desvía de la HU, el plan o las convenciones |
-| `registro` | `@registro` | Anota horas en la bitácora del Excel y prepara el envío a Redmine |
-| `flujo-analista` | `@flujo-analista` | Orquesta el equipo de análisis y QA en paralelo a @manager y @flujo-hu |
-| `preanalisis` | `@preanalisis` | Elaborar documento de preanálisis a partir del requerimiento |
-| `rfp` | `@rfp` | Realizar RFP (Request for Proposal) |
-| `diseno` | `@diseno` | Realizar diseño visual/técnico |
-| `diagrama` | `@diagrama` | Realizar diagramas de flujo |
-| `dbml` | `@dbml` | Base de datos en DBML |
-| `qa-plan` | `@qa-plan` | Elaborar planes de pruebas |
-| `qa-auto` | `@qa-auto` | Generar scripts de automatización |
-| `qa-integral` | `@qa-integral` | Visto bueno o bloqueo del deploy a producción: cobertura E2E 100% por HU + evidencia en el formato de casos de prueba |
+| `manager` | `@sinergia-manager` | Mapea la épica, valida bloqueantes y listas contra la BD; coordina al equipo |
+| `lider` | `@sinergia-lider` | Pone a trabajar al equipo en orden (análisis, UI/UX, dev, pruebas, seguridad, auditoría) |
+| `equipo` | `@sinergia-dev` `@sinergia-qa` `@sinergia-uiux` `@sinergia-sec` | Roles sueltos que siguen las reglas del equipo |
+| `analista-hu` | `@sinergia-hu` | Lee y documenta la HU, propone tareas y las agrega al plan del Excel |
+| `flujo-hu` | `@sinergia-flujo` | Lleva la HU de Figma al código en 8 etapas con 2 aprobaciones; analiza BD y contrato de API |
+| `auditor` | `@sinergia-auditor` | Revisa si lo hecho se desvía de la HU, el plan o las convenciones |
+| `registro` | `@sinergia-registro` | Anota horas en la bitácora del Excel y prepara el envío a Redmine |
+| `flujo-analista` | `@sinergia-flujo-analista` | Orquesta el equipo de análisis y QA en paralelo a @sinergia-manager y @sinergia-flujo |
+| `preanalisis` | `@sinergia-preanalisis` | Elaborar documento de preanálisis a partir del requerimiento |
+| `rfp` | `@sinergia-rfp` | Realizar RFP (Request for Proposal) |
+| `diseno` | `@sinergia-diseno` | Realizar diseño visual/técnico |
+| `diagrama` | `@sinergia-diagrama` | Realizar diagramas de flujo |
+| `dbml` | `@sinergia-dbml` | Base de datos en DBML |
+| `qa-plan` | `@sinergia-qa-plan` | Elaborar planes de pruebas |
+| `qa-auto` | `@sinergia-qa-auto` | Generar scripts de automatización |
+| `qa-integral` | `@sinergia-qa-integral` | Visto bueno o bloqueo del deploy a producción: cobertura E2E 100% por HU + evidencia en el formato de casos de prueba |
 
-Jerarquía de coordinación: **@manager** (épica) → **@lider** (HU) → **equipo** (`@dev`/`@qa`/`@uiux`/`@sec`); los transversales `@hu`, `@flujo`, `@auditor`, `@registro`, `@flujo-analista` y `@qa-integral` apoyan según la tarea.
+Jerarquía de coordinación: **@sinergia-manager** (épica) → **@sinergia-lider** (HU) → **equipo** (`@sinergia-dev`/`@sinergia-qa`/`@sinergia-uiux`/`@sinergia-sec`); los transversales `@sinergia-hu`, `@sinergia-flujo`, `@sinergia-auditor`, `@sinergia-registro`, `@sinergia-flujo-analista` y `@sinergia-qa-integral` apoyan según la tarea.
 
 Reglas transversales: usar los componentes compartidos (`validation-errors`, `app-advanced-products-services-search`, `app-dropdown-list-elements`, `app-modal-third-party-search`), **nunca `*` para marcar campos obligatorios**, todos los textos con i18n, escribir las pruebas antes del código y no tocar código fuera de la HU sin aprobación.
 
@@ -192,7 +192,7 @@ Copia además `dist/contexto/AGENTS.md` a la raíz del repo (las reglas del equi
 - `EXCEL`: tu `plantilla_plan_sprints.xlsx`
 
 **6. Úsalo en el día a día.**
-- **Agentes**: `@manager <épica>` para mapear y validar, `@lider <HU>` para poner al equipo a trabajar, roles sueltos (`@dev`, `@qa`, `@uiux`, `@sec`) y transversales (`@hu`, `@flujo`, `@auditor`, `@registro`).
+- **Agentes**: `@sinergia-manager <épica>` para mapear y validar, `@sinergia-lider <HU>` para poner al equipo a trabajar, roles sueltos (`@sinergia-dev`, `@sinergia-qa`, `@sinergia-uiux`, `@sinergia-sec`) y transversales (`@sinergia-hu`, `@sinergia-flujo`, `@sinergia-auditor`, `@sinergia-registro`).
 - **Redmine**: en la carpeta `redmine/`, `./redmine.sh leer-hu <id>` descarga la HU; `crear-tareas`, `crear-bugs` y `registrar-tiempos` simulan y, con `--ejecutar`, envían a Redmine (Windows: `.\redmine.cmd`).
 - **Base de datos**: `./bd.sh probar` comprueba la conexión; `./bd.sh consulta <archivo.sql>` corre consultas de solo lectura.
 
@@ -203,32 +203,32 @@ Copia además `dist/contexto/AGENTS.md` a la raíz del repo (las reglas del equi
 El repo cubre los tres roles de desarrollador. Cada uno tiene agente, herramientas y flujo. Dos limitaciones deliberadas:
 
 - **La base de datos es solo lectura**: ningún rol aplica migraciones (`INSERT/UPDATE/DELETE/ALTER/CREATE/DROP`). El backend propone los cambios en `DB-<HU>-*.md` (SQL + reversa + verificación) y los ejecuta un responsable de BD. Es por seguridad: datos de pacientes y producción están prohibidos.
-- **`@hu` por ahora asume frontend** (la pregunta de alcance está desactivada). Para backend o fullstack usa **`@flujo`**, que sí pregunta alcance en la etapa 0.
+- **`@sinergia-hu` por ahora asume frontend** (la pregunta de alcance está desactivada). Para backend o fullstack usa **`@sinergia-flujo`**, que sí pregunta alcance en la etapa 0.
 
 El stack está orientado a Ale ERP / Ale HIS (Angular + Spring Boot/NestJS + PostgreSQL), no es genérico.
 
 | Rol | Qué ofrece | Herramientas | Limitación |
 |---|---|---|---|
-| **Frontend** | `@hu`, `@flujo` (Figma→código), `@dev` Angular, `@qa` Karma/Jest, `@uiux`, `@sec` | node, git, psql, Chrome, python+openpyxl, LibreOffice | — |
-| **Backend** | `@flujo` (alcance backend, contrato API, análisis BD), `@dev` Spring Boot/NestJS, `@qa` JUnit/Jest, `@sec` | node, git, psql, Java 21, python | BD solo lectura: migraciones se proponen, no se aplican |
-| **Fullstack** | `@flujo` full stack (contrato API + frontend + backend), `@dev` ambos | todas | `@hu` asume frontend → usa `@flujo` |
+| **Frontend** | `@sinergia-hu`, `@sinergia-flujo` (Figma→código), `@sinergia-dev` Angular, `@sinergia-qa` Karma/Jest, `@sinergia-uiux`, `@sinergia-sec` | node, git, psql, Chrome, python+openpyxl, LibreOffice | — |
+| **Backend** | `@sinergia-flujo` (alcance backend, contrato API, análisis BD), `@sinergia-dev` Spring Boot/NestJS, `@sinergia-qa` JUnit/Jest, `@sinergia-sec` | node, git, psql, Java 21, python | BD solo lectura: migraciones se proponen, no se aplican |
+| **Fullstack** | `@sinergia-flujo` full stack (contrato API + frontend + backend), `@sinergia-dev` ambos | todas | `@sinergia-hu` asume frontend → usa `@sinergia-flujo` |
 
 ### Frontend
-1. `@hu <HU>` → lee la HU, documenta, propone tareas frontend y valida listas (`prv_listas_elementos`).
-2. `@lider <HU>` → ordena al equipo; o directo `@flujo <HU>` si tienes Figma (8 etapas con aprobaciones).
-3. `@uiux` (diseño) → `@dev` (Angular: componentes, reactive forms, RxJS, rutas) → `@qa` (Karma/Jest) → `@sec` (XSS, `innerHTML`, `bypassSecurityTrust`).
-4. `@auditor` (cierre) → `@registro` (tiempos en el Excel).
+1. `@sinergia-hu <HU>` → lee la HU, documenta, propone tareas frontend y valida listas (`prv_listas_elementos`).
+2. `@sinergia-lider <HU>` → ordena al equipo; o directo `@sinergia-flujo <HU>` si tienes Figma (8 etapas con aprobaciones).
+3. `@sinergia-uiux` (diseño) → `@sinergia-dev` (Angular: componentes, reactive forms, RxJS, rutas) → `@sinergia-qa` (Karma/Jest) → `@sinergia-sec` (XSS, `innerHTML`, `bypassSecurityTrust`).
+4. `@sinergia-auditor` (cierre) → `@sinergia-registro` (tiempos en el Excel).
 
 ### Backend
-1. `@flujo <HU>` con alcance **backend** → etapa 0 pregunta microservicio/módulo (NestJS o Spring Boot) y carpeta; etapa 3b analiza tablas, columnas y FK (solo lectura); etapa 5 crea el contrato de API (`API-<HU>-*.md`).
-2. `@dev` → controladores, servicios, DTOs, validaciones, repositorios; las migraciones van en `docs/epics/<epic>/DB-<HU>-*.md` (propone, **no aplica**).
-3. `@qa` → JUnit (Spring Boot) / Jest (NestJS) + integración de endpoints; `@sec` → control de acceso por rol, OWASP, minimización de datos clínicos.
-4. `@auditor` → `@registro`.
+1. `@sinergia-flujo <HU>` con alcance **backend** → etapa 0 pregunta microservicio/módulo (NestJS o Spring Boot) y carpeta; etapa 3b analiza tablas, columnas y FK (solo lectura); etapa 5 crea el contrato de API (`API-<HU>-*.md`).
+2. `@sinergia-dev` → controladores, servicios, DTOs, validaciones, repositorios; las migraciones van en `docs/epics/<epic>/DB-<HU>-*.md` (propone, **no aplica**).
+3. `@sinergia-qa` → JUnit (Spring Boot) / Jest (NestJS) + integración de endpoints; `@sinergia-sec` → control de acceso por rol, OWASP, minimización de datos clínicos.
+4. `@sinergia-auditor` → `@sinergia-registro`.
 
 ### Fullstack
-1. `@flujo <HU>` con alcance **full stack** → crea el contrato de API (etapa 5), analiza BD y cubre frontend + backend.
-2. `@dev` en HU full-stack: define primero el contrato del endpoint (método, ruta, request, response, errores) en `API-<HU>-*.md`, luego implementa backend y frontend contra ese contrato.
-3. `@qa`, `@sec`, `@auditor`, `@registro` igual que arriba.
+1. `@sinergia-flujo <HU>` con alcance **full stack** → crea el contrato de API (etapa 5), analiza BD y cubre frontend + backend.
+2. `@sinergia-dev` en HU full-stack: define primero el contrato del endpoint (método, ruta, request, response, errores) en `API-<HU>-*.md`, luego implementa backend y frontend contra ese contrato.
+3. `@sinergia-qa`, `@sinergia-sec`, `@sinergia-auditor`, `@sinergia-registro` igual que arriba.
 
 **Transversal (todos):** Redmine (`leer-hu`, `crear-tareas`, `crear-bugs`, `registrar-tiempos` con `--ejecutar`) y BD (`bd.sh probar` / `consulta <archivo.sql>`, solo lectura). Los agentes **no hacen commit**: tú revisas y subes el código.
 
@@ -258,10 +258,10 @@ El stack está orientado a Ale ERP / Ale HIS (Angular + Spring Boot/NestJS + Pos
 - **`redmine/IDS-REDMINE.md`** — IDs de proyectos, trackers, sprints y actividades.
 - **`redmine/AGENTE-TIEMPOS-REDMINE.md`** — guía de tiempos.
 - **`docs/diagramas/`** — diagramas de los flujos de trabajo:
-  - `Diagrama_Manager.drawio.html` — flujo de @manager (17 pasos)
-  - `Diagrama_Flujo_HU.drawio.html` — flujo de @flujo-hu (17 pasos)
-  - `Diagrama_Flujo_Analista.drawio.html` — flujo de @flujo-analista (9 pasos)
-  - `Diagrama_QA_Integral.drawio.html` — flujo de @qa-integral (26 pasos)
+  - `Diagrama_Manager.drawio.html` — flujo de @sinergia-manager (17 pasos)
+  - `Diagrama_Flujo_HU.drawio.html` — flujo de @sinergia-flujo (17 pasos)
+  - `Diagrama_Flujo_Analista.drawio.html` — flujo de @sinergia-flujo-analista (9 pasos)
+  - `Diagrama_QA_Integral.drawio.html` — flujo de @sinergia-qa-integral (26 pasos)
 
 ## Herramientas
 

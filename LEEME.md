@@ -4,9 +4,9 @@ Equipo de agentes de IA (Claude) para trabajar las HU de **ERP Internacional / A
 
 La IA propone y tú decides. Ningún agente sube código, y los tiempos solo se envían a Redmine cuando tú lo confirmas.
 
-## Casos de uso: cuándo usar @manager vs @flujo
+## Casos de uso: cuándo usar @sinergia-manager vs @sinergia-flujo
 
-### Usa `@manager` (Gerente de Épica) cuando:
+### Usa `@sinergia-manager` (Gerente de Épica) cuando:
 - Tienes una **épica** con múltiples HU relacionadas y necesitas coordinar todo el alcance.
 - Necesitas **distribuir tareas** entre desarrolladores (ej. "1 back, 1 front, 1 fullstack") y el agente te propone una tabla equitativa evitando bloqueos.
 - Quieres definir el **orden de implementación** de las HU (por dependencias, módulo, roadmap).
@@ -15,7 +15,7 @@ La IA propone y tú decides. Ningún agente sube código, y los tiempos solo se 
 - El agente valida que no mezcles el ERP legacy (`sinergiaerp-frontend` + `sinergiaerp-backend-full`) con otros proyectos.
 - El agente pregunta permanente: cuántos developers hay, cuál es el orden, el diseño de endpoints.
 
-### Usa `@flujo-hu` (Flujo HU) cuando:
+### Usa `@sinergia-flujo` (Flujo HU) cuando:
 - Tienes una **HU individual** y la quieres llevar desde Figma hasta código probado en 8 etapas estructuradas.
 - Necesitas un **proceso paso a paso** con aprobaciones explícetas en las etapas 5, 6 y 7 (contratos, pruebas, implementación).
 - El agente te guía a través de las **8 etapas**: Etapa 0 (preguntas iniciales) hasta Etapa 8 (cierre y matriz de trazabilidad).
@@ -30,13 +30,13 @@ Kit-Agentes-Sinergia/
 ├─ INSTALACION.md             ← instalación paso a paso (empieza aquí)
 ├─ LEEME.md                    ← este archivo
 ├─ agentes/                    ← 7 agentes para subir a Claude (uno por .zip)
-│  ├─ manager.zip              @manager
-│  ├─ lider.zip                @lider
-│  ├─ equipo.zip               @dev @qa @uiux @sec
-│  ├─ analista-hu.zip          @hu
-│  ├─ flujo-hu.zip       @flujo
-│  ├─ auditor.zip              @auditor
-│  └─ registro.zip             @registro
+│  ├─ sinergia-manager.zip              @sinergia-manager
+│  ├─ sinergia-lider.zip                @sinergia-lider
+│  ├─ sinergia-equipo.zip               @sinergia-dev @sinergia-qa @sinergia-uiux @sinergia-sec
+│  ├─ sinergia-hu.zip          @sinergia-hu
+│  ├─ sinergia-flujo.zip       @sinergia-flujo
+│  ├─ sinergia-auditor.zip              @sinergia-auditor
+│  └─ sinergia-registro.zip             @sinergia-registro
 ├─ dist/                      ← los 7 agentes listos por plataforma (generado por build.py)
 │  ├─ claude/                 ← .zip para claude.ai/plugins o ~/.claude/skills
 │  ├─ codex/skills/           ← copiar a .agents/skills/ del repo
@@ -72,15 +72,15 @@ Kit-Agentes-Sinergia/
 
 | Agente | Para qué | Ejemplo |
 |---|---|---|
-| `@manager` | Mapea la épica y valida cada HU: pone énfasis en los bloqueantes, revisa campos nuevos y verifica las listas contra la base de desarrollo; coordina a los demás agentes | `@manager 88000` |
-| `@lider` | Pone a trabajar a todo el equipo en orden: análisis, UI/UX, desarrollo, pruebas, seguridad y auditoría | `@lider 78797` |
-| `@dev` `@qa` `@uiux` `@sec` | Roles sueltos que siguen las reglas del equipo | `@qa revisa el formulario de ventas` |
-| `@hu` | Lee y documenta la HU en el repo (`docs/epics/…/US-<n>-….md`), propone tareas y las agrega al plan del Excel | `@hu 78797` |
-| `@flujo` | Lleva la HU de Figma al código en 8 etapas, con 2 aprobaciones tuyas: métodos y pruebas. Analiza la base de desarrollo (bloqueantes y migraciones) y maneja el contrato de API | `@flujo 78797` |
-| `@auditor` | Revisa si lo hecho se desvía de la HU, el plan o las convenciones | `@auditor sprint 57` |
-| `@registro` | Anota las horas en la Bitácora del Excel y prepara el envío a Redmine | `@registro hoy 3 h en 78797 análisis` |
+| `@sinergia-manager` | Mapea la épica y valida cada HU: pone énfasis en los bloqueantes, revisa campos nuevos y verifica las listas contra la base de desarrollo; coordina a los demás agentes | `@sinergia-manager 88000` |
+| `@sinergia-lider` | Pone a trabajar a todo el equipo en orden: análisis, UI/UX, desarrollo, pruebas, seguridad y auditoría | `@sinergia-lider 78797` |
+| `@sinergia-dev` `@sinergia-qa` `@sinergia-uiux` `@sinergia-sec` | Roles sueltos que siguen las reglas del equipo | `@sinergia-qa revisa el formulario de ventas` |
+| `@sinergia-hu` | Lee y documenta la HU en el repo (`docs/epics/…/US-<n>-….md`), propone tareas y las agrega al plan del Excel | `@sinergia-hu 78797` |
+| `@sinergia-flujo` | Lleva la HU de Figma al código en 8 etapas, con 2 aprobaciones tuyas: métodos y pruebas. Analiza la base de desarrollo (bloqueantes y migraciones) y maneja el contrato de API | `@sinergia-flujo 78797` |
+| `@sinergia-auditor` | Revisa si lo hecho se desvía de la HU, el plan o las convenciones | `@sinergia-auditor sprint 57` |
+| `@sinergia-registro` | Anota las horas en la Bitácora del Excel y prepara el envío a Redmine | `@sinergia-registro hoy 3 h en 78797 análisis` |
 
-Orden de coordinación (jerarquía): **@manager** (épica) → **@lider** (HU) → **equipo** (`@dev`/`@qa`/`@uiux`/`@sec`); los transversales `@hu`, `@flujo`, `@auditor` y `@registro` apoyan según la tarea.
+Orden de coordinación (jerarquía): **@sinergia-manager** (épica) → **@sinergia-lider** (HU) → **equipo** (`@sinergia-dev`/`@sinergia-qa`/`@sinergia-uiux`/`@sinergia-sec`); los transversales `@sinergia-hu`, `@sinergia-flujo`, `@sinergia-auditor` y `@sinergia-registro` apoyan según la tarea.
 
 Reglas que aplican todos: usar los componentes compartidos (`validation-errors`, `app-advanced-products-services-search`, `app-dropdown-list-elements`, `app-modal-third-party-search`), **no usar nunca `*` para marcar campos obligatorios**, poner todos los textos con i18n, escribir las pruebas antes del código y no tocar código fuera de la HU sin aprobación.
 
@@ -133,12 +133,12 @@ En Claude, abre **Plugins** en la barra lateral (`https://claude.ai/plugins`) �
 
 ### 4. Conecta tu computador y Figma
 - **Computador:** usa Claude desde la app de escritorio y conecta las carpetas de los repos, la de `redmine` y la del Excel, para que los agentes lean el código y escriban los documentos. En Codex, OpenCode o Hermes, abre la herramienta dentro de la carpeta del repo (Codex necesita un repo git) y dale acceso a `redmine` y al Excel.
-- **Figma** (necesario para `@flujo`): en Claude, **Plugins** (barra lateral) → busca **Figma** → **Conectar**, inicia sesión y verifica que puedes abrir el archivo del diseño. En Codex, OpenCode o Hermes, añade un servidor MCP de Figma (por ejemplo el MCP de Dev Mode o `figma-developer-mcp`). Si no lo conectas, `@flujo` te explica cómo hacerlo y puede seguir con capturas de pantalla.
+- **Figma** (necesario para `@sinergia-flujo`): en Claude, **Plugins** (barra lateral) → busca **Figma** → **Conectar**, inicia sesión y verifica que puedes abrir el archivo del diseño. En Codex, OpenCode o Hermes, añade un servidor MCP de Figma (por ejemplo el MCP de Dev Mode o `figma-developer-mcp`). Si no lo conectas, `@sinergia-flujo` te explica cómo hacerlo y puede seguir con capturas de pantalla.
 
 ### 5. Ajusta lo tuyo
 - **`IDS-REDMINE.md`** (en tu carpeta `redmine`): en "Tareas fijas", pon el número de tu tarea de reuniones del sprint. Cámbialo cada vez que empiece un sprint.
 - **`plantilla_plan_sprints.xlsx`:** borra las filas de ejemplo de Plan y Bitácora. En la hoja Sprints, agrega los sprints que vengan y revisa las horas por día.
-- **Backend:** `@hu` asume por defecto que las tareas son de frontend. Si haces backend, díselo en el mensaje (por ejemplo, `@hu 78797 full stack`).
+- **Backend:** `@sinergia-hu` asume por defecto que las tareas son de frontend. Si haces backend, díselo en el mensaje (por ejemplo, `@sinergia-hu 78797 full stack`).
 
 ## Comandos de Redmine
 
@@ -151,9 +151,9 @@ Ejecútalos en tu carpeta `redmine` con `./redmine.sh <acción>`. Así es en Lin
 | `tiempos-dia [fecha]` | Muestra lo que registraste en un día | No |
 | `leer-hu <id>` | Descarga la HU a `hu/<id>.md` para que la lean los agentes, con lo que la bloquea en Redmine y las listas que menciona; deja en `hu/<id>-listas.sql` las consultas para verificar esas listas | No |
 | `sprints` | Lista los sprints del proyecto | No |
-| `crear-tareas <archivo>` | Crea las tareas que propuso `@hu` (`pendientes/tareas-*.json`) | Solo con `--ejecutar` |
-| `crear-bugs <archivo>` | Crea en la HU los bugs que encontró `@qa-integral` y tú autorizaste (`pendientes/bugs-*.json`) | Solo con `--ejecutar` |
-| `registrar-tiempos <archivo>` | Carga las horas que preparó `@registro` | Solo con `--ejecutar` |
+| `crear-tareas <archivo>` | Crea las tareas que propuso `@sinergia-hu` (`pendientes/tareas-*.json`) | Solo con `--ejecutar` |
+| `crear-bugs <archivo>` | Crea en la HU los bugs que encontró `@sinergia-qa-integral` y tú autorizaste (`pendientes/bugs-*.json`) | Solo con `--ejecutar` |
+| `registrar-tiempos <archivo>` | Carga las horas que preparó `@sinergia-registro` | Solo con `--ejecutar` |
 | `revisar-agile [ids]` | Muestra el sprint y los story points de tus tareas | No |
 | `actualizar-agile <archivo>` | Asigna el sprint y los story points (`pendientes/agile-*.json`) | Solo con `--ejecutar` |
 | `cambiar-estado <archivo>` | Cambia el estado y el avance de las tareas (`pendientes/estados-*.json`) | Solo con `--ejecutar` |
@@ -167,7 +167,7 @@ Sin `--ejecutar`, el script solo **simula** y abre una vista en HTML con lo que 
 Si una HU usa listas desplegables (tipo de documento, estado, tipo de adjunto…), sus elementos tienen que existir en la base de datos (`prv_listas_elementos`). Si no existen, la HU queda bloqueada aunque el código esté listo. Por eso:
 
 1. `leer-hu` marca las líneas de la HU que hablan de listas y lo que la bloquea en Redmine ("bloqueada por").
-2. `@hu` (y `@flujo` y `@lider`) arma en el documento de la HU la tabla **Listas y bloqueos** y te da las **consultas SQL** para comprobarlo, ya llenas con los valores de la HU (también quedan en `hu/<id>-listas.sql`).
+2. `@sinergia-hu` (y `@sinergia-flujo` y `@sinergia-lider`) arma en el documento de la HU la tabla **Listas y bloqueos** y te da las **consultas SQL** para comprobarlo, ya llenas con los valores de la HU (también quedan en `hu/<id>-listas.sql`).
 3. Si configuraste la base con `./bd.sh configurar`, el agente las corre y lee el resultado. Si no, las corres tú en DBeaver o pgAdmin y se lo pegas. Son solo `SELECT`: no cambian nada.
 4. Cada valor sale como `OK`, `INACTIVO` o `NO EXISTE`. Si falta algo, el agente marca los criterios como bloqueados, agrega la duda para el PO y el riesgo, y propone una tarea aparte para crear la lista.
 
@@ -175,15 +175,15 @@ Si una HU usa listas desplegables (tipo de documento, estado, tipo de adjunto…
 
 | Agente | Necesita |
 |---|---|
-| `@manager` | Node, psql, Python con openpyxl (leer el plan) |
-| `@lider` `@dev` | Node, git, psql, Java 21, Chrome o Chromium |
-| `@qa` | Node, git, Java 21, Chrome o Chromium |
-| `@uiux` | Node |
-| `@sec` | Node, git |
-| `@hu` | Node, psql, Python con openpyxl, LibreOffice |
-| `@flujo` | Node, git, psql, Java 21, Chrome o Chromium, conector de Figma |
-| `@auditor` | Node, git, Python con openpyxl |
-| `@registro` | Node, Python con openpyxl, LibreOffice |
+| `@sinergia-manager` | Node, psql, Python con openpyxl (leer el plan) |
+| `@sinergia-lider` `@sinergia-dev` | Node, git, psql, Java 21, Chrome o Chromium |
+| `@sinergia-qa` | Node, git, Java 21, Chrome o Chromium |
+| `@sinergia-uiux` | Node |
+| `@sinergia-sec` | Node, git |
+| `@sinergia-hu` | Node, psql, Python con openpyxl, LibreOffice |
+| `@sinergia-flujo` | Node, git, psql, Java 21, Chrome o Chromium, conector de Figma |
+| `@sinergia-auditor` | Node, git, Python con openpyxl |
+| `@sinergia-registro` | Node, Python con openpyxl, LibreOffice |
 
 La lista está en `redmine/herramientas.txt` y puedes ampliarla. Cada agente la revisa al empezar y te ofrece instalar lo que falte.
 
@@ -198,21 +198,21 @@ La lista está en `redmine/herramientas.txt` y puedes ampliarla. Cada agente la 
 
 `bd` solo lee, solo usa desarrollo y solo permite consultar la estructura y las tablas de listas. Las credenciales de la base quedan centralizadas en el `.env` del kit (`DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`), que está en `.gitignore`; la contraseña nunca va en el chat ni en el repo.
 
-## Contrato de API y base de datos en `@flujo`
+## Contrato de API y base de datos en `@sinergia-flujo`
 
-- **Backend o full stack:** al aprobar los métodos, `@flujo` crea `docs/epics/<epic>/API-<HU>-<titulo>.md` en el repo del backend. Es el contrato para que el frontend se integre: endpoints, request, response y errores con ejemplos JSON, paginación e interfaces TypeScript.
-- **Solo frontend:** `@flujo` te pregunta si ya tienes el `API-*.md`. Si no aparece, lo deja como bloqueante en la HU y trabaja con un contrato provisional y datos simulados.
+- **Backend o full stack:** al aprobar los métodos, `@sinergia-flujo` crea `docs/epics/<epic>/API-<HU>-<titulo>.md` en el repo del backend. Es el contrato para que el frontend se integre: endpoints, request, response y errores con ejemplos JSON, paginación e interfaces TypeScript.
+- **Solo frontend:** `@sinergia-flujo` te pregunta si ya tienes el `API-*.md`. Si no aparece, lo deja como bloqueante en la HU y trabaja con un contrato provisional y datos simulados.
 - **Base de datos:** en el análisis usa la base de **desarrollo**. Lo comprueba solo con `./bd.sh probar`; si no hay conexión, te pide configurarla una vez o sigue sin ella. Con eso revisa si faltan elementos de lista, campos o tablas. Los bloqueantes quedan en la HU, en la sección "Base de datos: bloqueantes y migraciones". Si hace falta cambiar la base, crea `DB-<HU>-<titulo>.md` con el SQL propuesto, la reversa y la verificación. Ese SQL no se ejecuta solo: lo revisa el responsable de base de datos.
-- `@flujo` solo lee la base: nunca la modifica, nunca consulta producción y nunca lee datos de pacientes. No le pases la contraseña de la base por el chat.
+- `@sinergia-flujo` solo lee la base: nunca la modifica, nunca consulta producción y nunca lee datos de pacientes. No le pases la contraseña de la base por el chat.
 
 ## Flujo de un día normal
 
-1. Te asignan una HU: corres `leer-hu 78797` y luego `@hu 78797`. Queda documentada en el repo, con las tareas propuestas y el plan en el Excel. Si tiene listas, corres las consultas SQL que te da y le pegas el resultado.
+1. Te asignan una HU: corres `leer-hu 78797` y luego `@sinergia-hu 78797`. Queda documentada en el repo, con las tareas propuestas y el plan en el Excel. Si tiene listas, corres las consultas SQL que te da y le pegas el resultado.
 2. Creas las tareas en Redmine con `crear-tareas`, primero en simulación y luego con `--ejecutar`.
-3. La desarrollas con `@flujo 78797`: apruebas los métodos, apruebas las pruebas, la IA implementa y tú corres las pruebas.
+3. La desarrollas con `@sinergia-flujo 78797`: apruebas los métodos, apruebas las pruebas, la IA implementa y tú corres las pruebas.
 4. Revisas y haces el commit tú.
-5. Al final del día: `@registro` con lo que hiciste, y luego `registrar-tiempos`.
-6. Para ver cómo va el sprint: `@auditor sprint 57`.
+5. Al final del día: `@sinergia-registro` con lo que hiciste, y luego `registrar-tiempos`.
+6. Para ver cómo va el sprint: `@sinergia-auditor sprint 57`.
 
 ## SDK: build, evals y telemetría
 
@@ -234,7 +234,7 @@ El kit se construye y se prueba desde la raíz con npm (requiere Node ≥ 20 y P
 Los evals golden usan los SQL de los POC reales (78796, 78797 y 78607). El caso de mutación (`78797-mutacion`) verifica que una consulta no permitida salga con código 6 **antes** de conectar a la base.
 
 ## Límites
-- La IA puede equivocarse. Para eso están las aprobaciones, las pruebas y `@auditor`.
+- La IA puede equivocarse. Para eso están las aprobaciones, las pruebas y `@sinergia-auditor`.
 - Si la HU o la base de datos no están definidas, el resultado queda parcial y el agente lo marca como duda para el PO; no la resuelve inventando.
 - Trabaja solo con datos de prueba inventados. Nunca uses datos de pacientes.
 
@@ -243,16 +243,16 @@ Dudas o mejoras: escríbele a Camilo Olea.
 
 ## Equipo de Análisis y Calidad
 
-El SDK incluye un equipo de análisis y calidad coordinado por @flujo-analista:
+El SDK incluye un equipo de análisis y calidad coordinado por @sinergia-flujo-analista:
 
-- **@flujo-analista**: orquesta el equipo de análisis y QA en paralelo a @manager y @flujo-hu
-- **@preanalisis**: elabora documento de preanálisis
-- **@rfp**: realiza RFP (Request for Proposal)
-- **@diseno**: realiza diseño visual/técnico
-- **@diagrama**: realiza diagramas de flujo
-- **@dbml**: base de datos en DBML
-- **@qa-plan**: elabora planes de pruebas
-- **@qa-auto**: genera scripts de automatización
-- **@qa-integral**: última muralla antes de producción — da el visto bueno o el bloqueo del deploy (cobertura E2E 100% por HU + evidencia en el formato de casos de prueba). Genera siempre un Excel por HU, en la carpeta que elijas (por defecto, tu escritorio) y ordenado por épica; te avisa de los fallos y, solo si lo autorizas, crea los bugs en Redmine
+- **@sinergia-flujo-analista**: orquesta el equipo de análisis y QA en paralelo a @sinergia-manager y @sinergia-flujo
+- **@sinergia-preanalisis**: elabora documento de preanálisis
+- **@sinergia-rfp**: realiza RFP (Request for Proposal)
+- **@sinergia-diseno**: realiza diseño visual/técnico
+- **@sinergia-diagrama**: realiza diagramas de flujo
+- **@sinergia-dbml**: base de datos en DBML
+- **@sinergia-qa-plan**: elabora planes de pruebas
+- **@sinergia-qa-auto**: genera scripts de automatización
+- **@sinergia-qa-integral**: última muralla antes de producción — da el visto bueno o el bloqueo del deploy (cobertura E2E 100% por HU + evidencia en el formato de casos de prueba). Genera siempre un Excel por HU, en la carpeta que elijas (por defecto, tu escritorio) y ordenado por épica; te avisa de los fallos y, solo si lo autorizas, crea los bugs en Redmine
 
 Ver `docs/propuesta-equipo-analisis-calidad.md` para más detalles.

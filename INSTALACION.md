@@ -1,13 +1,13 @@
 # Instalación del kit de agentes Sinergia (paso a paso)
 
-Guía para dejar funcionando en tu equipo los agentes `@manager`, `@lider`, `@dev/@qa/@uiux/@sec`, `@hu`, `@flujo`, `@auditor` y `@registro`, además de la herramienta de Redmine. Sirve para **Windows, Linux y macOS**. Toma entre 20 y 30 minutos.
+Guía para dejar funcionando en tu equipo los agentes `@sinergia-manager`, `@sinergia-lider`, `@sinergia-dev/@sinergia-qa/@sinergia-uiux/@sinergia-sec`, `@sinergia-hu`, `@sinergia-flujo`, `@sinergia-auditor` y `@sinergia-registro`, además de la herramienta de Redmine. Sirve para **Windows, Linux y macOS**. Toma entre 20 y 30 minutos.
 
 > **Antes de empezar, ten a mano:**
 > - Tu cuenta de Claude, en la organización de Sinergia.
 > - La **app de escritorio de Claude** o **Claude Code** (terminal). Necesitas una de las dos para que los agentes lean tus repos y escriban los documentos.
 > - **Node 18 o superior** (el mismo que usas para Angular o NestJS). Compruébalo con `node --version`; si no lo tienes, instala la versión LTS desde `https://nodejs.org`.
 > - Tu usuario de Redmine (`https://redmine.aleerp.com`).
-> - Acceso de lectura al archivo de Figma del proyecto (solo para `@flujo`).
+> - Acceso de lectura al archivo de Figma del proyecto (solo para `@sinergia-flujo`).
 > - El archivo **`Kit-Agentes-Sinergia.zip`**.
 
 ---
@@ -41,13 +41,13 @@ Cada agente es una *skill* de Claude. Hay dos formas de instalarlos; usa la que 
 ### Opción B — Subirlas tú desde el kit
 1. En Claude, abre **Plugins** en la barra lateral (o entra a `https://claude.ai/plugins`).
 2. Pulsa **Agregar** (*Add*) → **Subir plugin** (*Upload plugin*). Esta opción también acepta ZIP de skills.
-3. Elige `agentes\analista-hu.zip` y confirma.
+3. Elige `agentes\sinergia-hu.zip` y confirma.
 4. Repite con los otros cinco:
-   - `equipo.zip`
-   - `lider.zip`
-   - `flujo-hu.zip`
-   - `auditor.zip`
-   - `registro.zip`
+   - `sinergia-equipo.zip`
+   - `sinergia-lider.zip`
+   - `sinergia-flujo.zip`
+   - `sinergia-auditor.zip`
+   - `sinergia-registro.zip`
 5. Revisa que las siete queden **activadas**: **Tus plugins** → **Mostrar todo** → filtro **Skills**.
 
 > **¿No ves "Plugins" ni "Subir plugin"?** Puede que tu organización tenga apagada la opción "Plugins and skills". Pídele a un propietario (*owner*) de la organización en Claude que la active, o que te comparta las skills como en la opción A.
@@ -68,10 +68,10 @@ Descomprime los siete `.zip` en tu carpeta personal de skills y abre una sesión
 ### Opción E — Un solo plugin para la terminal y la app de escritorio
 Instala los 16 agentes de una vez. El plugin queda en tu cuenta de Claude y lo usan Claude Code y la app de escritorio con esa misma cuenta; no lo combines con la opción C, o verás los agentes duplicados.
 
-1. Desde la carpeta del kit, corre `python3 build.py` (Windows: `python build.py`). Genera la carpeta `dist/claude/agentes-sinergia/` y `dist/claude/plugin-agentes-sinergia.zip`.
+1. Desde la carpeta del kit, corre `python3 build.py` (Windows: `python build.py`). Genera la carpeta `dist/claude/skill/` y `dist/claude/plugin-skill.zip`.
 2. Súbelo de una de estas formas:
-   - En **Plugins** → **Agregar** → **Subir plugin**, elige `plugin-agentes-sinergia.zip`.
-   - En Claude Code, pide: "guarda en mi cuenta el plugin de `dist/claude/agentes-sinergia`".
+   - En **Plugins** → **Agregar** → **Subir plugin**, elige `plugin-skill.zip`.
+   - En Claude Code, pide: "guarda en mi cuenta el plugin de `dist/claude/skill`".
 3. Abre una sesión nueva en la terminal y reinicia la app de escritorio.
 
 Para actualizar: sube la versión en `package.json` y repite los pasos. El plugin nuevo reemplaza al anterior.
@@ -80,10 +80,10 @@ Para actualizar: sube la versión en `package.json` y repite los pasos. El plugi
 
 | Forma | Ejemplo | Cuándo |
 |---|---|---|
-| Skill (`/`) | `/agentes-sinergia:flujo-hu 78607` | Trabaja en tu conversación y puede preguntarte. Úsala para los flujos con aprobaciones: `manager`, `lider`, `flujo-hu`, `flujo-analista`, `analista-hu`, `registro` |
-| Subagente (`@`) | escribe `@`, busca `analista-hu`, `auditor`, `dev`… y elígelo en el menú | Trabaja aparte y devuelve un informe. Sirve para tareas cerradas, como `auditor`, `sec` o `qa-plan`. Si necesita una aprobación, se detiene y te la pide en el informe |
+| Skill (`/`) | `/skill:sinergia-flujo 78607` | Trabaja en tu conversación y puede preguntarte. Úsala para los flujos con aprobaciones 🔒: `sinergia-manager`, `sinergia-lider`, `sinergia-flujo`, `sinergia-flujo-analista`, `sinergia-hu`, `sinergia-qa-integral`, `sinergia-registro`. Los 4 con **flujo interactivo** (`sinergia-manager`, `sinergia-flujo`, `sinergia-flujo-analista`, `sinergia-qa-integral`) mantienen el flujo agente↔usuario: cada fase de decisión se consulta al usuario y espera respuesta. |
+| Subagente (`@`) | escribe `@`, busca `sinergia-hu`, `sinergia-auditor`, `sinergia-dev`… y elígelo en el menú | Trabaja aparte y devuelve un informe. Sirve para tareas cerradas, como `sinergia-auditor`, `sinergia-sec` o `sinergia-qa-plan`. Si necesita una aprobación, se detiene y te la pide en el informe |
 
-Los subagentes llevan el nombre del trigger (`flujo`, `dev`, `uiux`, `sec`…), salvo dos: `@hu` es `analista-hu` y `@qa` es `qa-tester`, porque claude.ai exige al menos 3 caracteres. `build.py` los genera desde `src/agentes/`; no los edites en `dist/`.
+Los subagentes llevan el nombre del rol con prefijo `sinergia-` (`sinergia-flujo`, `sinergia-dev`, `sinergia-qa`, `sinergia-uiux`, `sinergia-sec`…); el prefijo ya garantiza los 3+ caracteres que exige claude.ai. `build.py` los genera desde `src/agentes/`; no los edites en `dist/`.
 
 ### Comprueba que quedaron
 Abre un chat nuevo y escribe `/`. En la lista deben aparecer las siete skills. También puedes buscarlas en **+ → Plugins** dentro del chat.
@@ -96,8 +96,8 @@ En la carpeta `dist/` del kit vienen ya listos por plataforma:
 | Harness | Dónde va | Cómo se invocan |
 |---|---|---|
 | **Codex** | `.agents/skills/<agente>/` del repo, o `~/.agents/skills/` (usuario) | `$analista-hu` o `/skills` para verlas. Codex debe ejecutarse dentro de un repo git (p. ej. el de Ale ERP); la carpeta del kit no es un repo |
-| **OpenCode** | `.opencode/skills/<agente>/` del proyecto, o `~/.config/opencode/skills/` (global); por compatibilidad también lee `~/.claude/skills` y `~/.agents/skills` | Se anuncian solas; el agente las carga cuando tu mensaje coincide (`@hu`, `@flujo`…) |
-| **Hermes** | Carpeta de skills de Hermes; en Windows: `%LOCALAPPDATA%\hermes\skills\software-development\<agente>\` | Se cargan por relevancia al escribir `@hu`, `@flujo`, `@lider`, etc. |
+| **OpenCode** | `.opencode/skills/<agente>/` del proyecto, o `~/.config/opencode/skills/` (global); por compatibilidad también lee `~/.claude/skills` y `~/.agents/skills` | Se anuncian solas; el agente las carga cuando tu mensaje coincide (`@sinergia-hu`, `@sinergia-flujo`…) |
+| **Hermes** | Carpeta de skills de Hermes; en Windows: `%LOCALAPPDATA%\hermes\skills\software-development\<agente>\` | Se cargan por relevancia al escribir `@sinergia-hu`, `@sinergia-flujo`, `@sinergia-lider`, etc. |
 
 Copiar desde la carpeta del kit:
 
@@ -187,7 +187,7 @@ La API key es como tu usuario y contraseña de Redmine: **es personal**. Vive so
 
 ---
 
-## Paso 4b · Conecta la base de desarrollo (para `@manager`, `@hu`, `@flujo`, `@lider` y `@dev`)
+## Paso 4b · Conecta la base de desarrollo (para `@sinergia-manager`, `@sinergia-hu`, `@sinergia-flujo`, `@sinergia-lider` y `@sinergia-dev`)
 
 Hazlo una sola vez, en tu terminal y desde tu carpeta `redmine`. Ten a mano los datos que usas en DBeaver o pgAdmin.
 
@@ -235,13 +235,13 @@ Sin esto, los agentes no pueden leer tu código ni escribir los documentos de la
 
 ---
 
-## Paso 7 · Conecta Figma (solo para `@flujo`)
+## Paso 7 · Conecta Figma (solo para `@sinergia-flujo`)
 
 1. En Claude, abre **Plugins** → busca **Figma** → **Conectar**.
 2. Inicia sesión con tu cuenta de Figma y autoriza el acceso.
 3. Verifica que en Figma puedes abrir el archivo de diseño del proyecto (al menos con permiso de lectura).
 
-> Si no aparece Figma o no te deja conectarlo, pídele a un propietario de la organización que lo habilite. Sin Figma, `@flujo` sigue funcionando con capturas de pantalla.
+> Si no aparece Figma o no te deja conectarlo, pídele a un propietario de la organización que lo habilite. Sin Figma, `@sinergia-flujo` sigue funcionando con capturas de pantalla.
 
 ---
 
@@ -249,7 +249,7 @@ Sin esto, los agentes no pueden leer tu código ni escribir los documentos de la
 
 1. En un chat nuevo de la app de escritorio, escribe por ejemplo:
    ```
-   @hu 78797
+   @sinergia-hu 78797
    ```
 2. La primera vez, el agente te pregunta las rutas que necesita, en un solo mensaje. Los ejemplos son de Windows; en Linux y macOS usa las tuyas, como `/home/ana/sinergia/redmine`:
 
@@ -273,7 +273,7 @@ Sin esto, los agentes no pueden leer tu código ni escribir los documentos de la
    ./redmine.sh leer-hu <número de tu HU>
    ```
    Se crean `hu/<número>.md` y `hu/<número>-listas.sql`. Si la HU tiene bloqueos en Redmine o menciona listas, el script te avisa en amarillo.
-2. En Claude: `@hu <número de tu HU>`. Debe pasar lo siguiente:
+2. En Claude: `@sinergia-hu <número de tu HU>`. Debe pasar lo siguiente:
    - Crea el documento `US-<número>-….md` en `docs/epics/` del repo.
    - Propone las tareas y las agrega al Excel con estado "Sin número".
    - Si hay listas, te da las consultas SQL para verificarlas.
@@ -285,12 +285,12 @@ Sin esto, los agentes no pueden leer tu código ni escribir los documentos de la
 
 | Quiero… | Escribo |
 |---|---|
-| Analizar y planear una HU | `@hu 78797` |
-| Llevar una HU de Figma a código, con aprobaciones | `@flujo 78797` |
-| Que el equipo completo trabaje la HU | `@lider 78797` |
-| Un rol suelto | `@dev …`, `@qa …`, `@uiux …`, `@sec …` |
-| Revisar cómo va | `@auditor sprint 57` |
-| Registrar mis horas | `@registro hoy 3 h en 78797 análisis` |
+| Analizar y planear una HU | `@sinergia-hu 78797` |
+| Llevar una HU de Figma a código, con aprobaciones | `@sinergia-flujo 78797` |
+| Que el equipo completo trabaje la HU | `@sinergia-lider 78797` |
+| Un rol suelto | `@sinergia-dev …`, `@sinergia-qa …`, `@sinergia-uiux …`, `@sinergia-sec …` |
+| Revisar cómo va | `@sinergia-auditor sprint 57` |
+| Registrar mis horas | `@sinergia-registro hoy 3 h en 78797 análisis` |
 
 Más detalle de cada agente y de los comandos de Redmine: **`LEEME.md`**.
 
@@ -319,7 +319,7 @@ npm run bootstrap    # preparar.sh --evals: herramientas + build + eval
 |---|---|
 | No veo **Plugins** o **Subir plugin** | La organización tiene apagado "Plugins and skills": pídeselo a un propietario de Claude, o que Camilo te las comparta. |
 | Las skills compartidas no se activan solas | Es normal: las compartidas llegan apagadas. Actívalas en Plugins → Compartido contigo. |
-| Escribo `@hu` y el agente no sabe qué hacer | Revisa que la skill esté activada (Plugins → Tus plugins → Skills). Si sigue igual, abre un chat nuevo. |
+| Escribo `@sinergia-hu` y el agente no sabe qué hacer | Revisa que la skill esté activada (Plugins → Tus plugins → Skills). Si sigue igual, abre un chat nuevo. |
 | "No encontré tu API key de Redmine" | Falta el `.env` o tiene `pega_aqui_tu_api_key`. Repite el paso 4. |
 | Redmine responde **401** | La clave está mal copiada o la restableciste. Cópiala de nuevo en el `.env`. |
 | "La ejecución de scripts está deshabilitada" (Windows) | Estás abriendo el `.ps1`. Usa `.\redmine.cmd …`. |
@@ -330,14 +330,14 @@ npm run bootstrap    # preparar.sh --evals: herramientas + build + eval
 | "No se pudo conectar con…" | Revisa tu conexión o la VPN. Si tu red usa un certificado propio, agrégalo a Node con la variable `NODE_EXTRA_CA_CERTS`. |
 | El agente no puede leer mi código | Falta agregar la carpeta en la app de escritorio (paso 6). |
 | No puede escribir en el Excel | Ciérralo en Excel y vuelve a pedirlo. Mientras está abierto, el archivo queda bloqueado. |
-| `@flujo` dice que Figma no está conectado | Haz el paso 7 y abre un chat nuevo. |
+| `@sinergia-flujo` dice que Figma no está conectado | Haz el paso 7 y abre un chat nuevo. |
 
 ---
 
 ## Reglas de seguridad (léelas una vez)
 
 - La API key de Redmine solo va en tu `.env`. No la pegues en el chat, no la compartas y no la subas al repo.
-- No le pases al chat la contraseña de la base de datos. `@flujo` solo consulta la base de **desarrollo**, solo lee y nunca toca datos de pacientes. La contraseña solo se escribe en `./bd.sh configurar`.
+- No le pases al chat la contraseña de la base de datos. `@sinergia-flujo` solo consulta la base de **desarrollo**, solo lee y nunca toca datos de pacientes. La contraseña solo se escribe en `./bd.sh configurar`.
 - Los agentes **no hacen commit**: tú revisas y subes el código.
 - `panel-datos.json` y `config-agentes.md` son personales: no los compartas.
 - Para pruebas, usa solo datos inventados, nunca datos reales de pacientes.

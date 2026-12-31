@@ -1,0 +1,6 @@
+name: "sinergia-diseno"
+trigger: "@sinergia-diseno"
+level: 2
+role: "realizar diseño"
+category: analysis
+tags: ["diseno", "analisis"]

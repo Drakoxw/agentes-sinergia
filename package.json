@@ -1,6 +1,6 @@
 {
   "name": "sinergia-software-factory",
-  "version": "1.3.3",
+  "version": "1.6.0",
   "description": "SDK de IA Sinergia: agentes portables (Claude/Codex/OpenCode/Hermes) + CLI Redmine + herramienta SQL de solo lectura",
   "private": true,
   "scripts": {

@@ -1,0 +1,6 @@
+name: "sinergia-dbml"
+trigger: "@sinergia-dbml"
+level: 2
+role: "base de datos en DBML"
+category: analysis
+tags: ["dbml", "analisis"]

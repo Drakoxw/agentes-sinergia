@@ -1,6 +1,0 @@
-name: manager
-trigger: "@manager"
-level: 0
-role: "orquestrador por épica"
-category: orchestrator
-tags: ["sinergia", "redmine", "epica", "hu", "bloqueantes", "listas", "coordinacion"]

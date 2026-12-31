@@ -1,6 +1,0 @@
-name: diagrama
-trigger: "@diagrama"
-level: 2
-role: "realizar diagramas de flujo"
-category: analysis
-tags: ["diagrama", "analisis"]

@@ -1,0 +1,6 @@
+name: "sinergia-lider"
+trigger: "@sinergia-lider"
+level: 1
+role: "líder de equipo por HU"
+category: management
+tags: ["sinergia", "redmine", "hu", "flujo", "equipo"]

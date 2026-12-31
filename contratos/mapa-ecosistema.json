@@ -25,7 +25,9 @@
     "erp_base": "sinergiaerp-frontend",
     "erp_base_nota": "Proyecto base/legado de Ale ERP, fuente de referencia para migraciones; no confundir con la versión internacional",
     "backend_erp": "aleerp-backend-international",
-    "backend_erp_nota": "Laravel 5.7 multi-país: ALEERP Colombia, HIS Colombia, HIS USA; esquemas public y his"
+    "backend_erp_nota": "Laravel 5.7 multi-país: ALEERP Colombia, HIS Colombia, HIS USA; esquemas public y his. Las migraciones del esquema public se gestionan desde este repo.",
+    "seeders": "sinergiaerp-backend-seed-qa",
+    "seeders_nota": "Proyecto con los seeders (datos semilla) de Sinergia; QA."
   },
   "capas": {
     "backend": "Java 21 y Spring Boot 4.0.x. Excepción: his-ms-backend-security usa Java 17 y Spring Boot 2.7.18",
@@ -152,7 +154,9 @@
     "urls_remotos_y_apis": "frontend/his-frontend-v2/app/src/environments",
     "modulos_de_microfront": "frontend/<microfront>/app/src/app/modules",
     "componentes_expuestos_por_microfront": "frontend/<microfront>/app/federation.config.mjs",
-    "migraciones_y_seeders_his": "backend/his-ms-backend-liquibase/src/main/resources/db/v2/migrations y src/main/resources/db/v2/seeders"
+    "migraciones_y_seeders_his": "backend/his-ms-backend-liquibase/src/main/resources/db/v2/migrations y src/main/resources/db/v2/seeders",
+    "migraciones_esquema_public": "backend/aleerp-backend-international — migraciones Laravel del esquema public",
+    "seeders_sinergia": "backend/sinergiaerp-backend-seed-qa — seeders (datos semilla) de Sinergia"
   },
   "alcance_funcional": [
     {
@@ -275,10 +279,12 @@
       "funcionalidad": "Cambios de tablas o datos semilla",
       "frontend": [],
       "backend": [
-        "his-ms-backend-liquibase"
+        "aleerp-backend-international",
+        "his-ms-backend-liquibase",
+        "sinergiaerp-backend-seed-qa"
       ],
       "transversales": [],
-      "nota": "No aplica frontend; los cambios de esquema de HIS van en Liquibase"
+      "nota": "No aplica frontend; distribución: migraciones del esquema public en aleerp-backend-international, migraciones del esquema his en his-ms-backend-liquibase, seeders (datos semilla) de Sinergia en sinergiaerp-backend-seed-qa."
     },
     {
       "funcionalidad": "Facturación, contabilidad, inventario, nómina, tesorería, cartera, compras, talento humano (ERP)",
@@ -332,7 +338,7 @@
   "reglas_agente": [
     "Antes de modificar un proyecto, lee su guía en app/ si existe (AGENTS.md o CLAUDE.md); la columna Contexto de REPOSITORIOS.md indica cuál.",
     "En los servicios con paquete v2, revisa ahí primero. En Agenda, v2 es el código activo y el resto es legado.",
-    "Los cambios de esquema de base de datos de HIS van en his-ms-backend-liquibase.",
+    "Distribución de migraciones y seeders: migraciones del esquema public en `aleerp-backend-international`; migraciones del esquema his (y datos semilla HIS) en `his-ms-backend-liquibase`; seeders (datos semilla) de Sinergia en `sinergiaerp-backend-seed-qa`.",
     "Si cambias un componente expuesto por un microfront, revisa también cómo lo carga el shell (federation.config.mjs y app.routes.ts).",
     "No copies valores de .env, secrets.ts ni credenciales en respuestas o documentos.",
     "Los README de algunos proyectos son plantillas o están desactualizados. Ante una diferencia, prevalece el código.",
@@ -387,7 +393,7 @@
   },
   "flujo_git": {
     "antes_de_tocar_codigo": true,
-    "aplica_a": "Todo agente que vaya a modificar código (front, back, full stack, QA, UI/UX, seguridad, @flujo en etapas de código).",
+    "aplica_a": "Todo agente que vaya a modificar código (front, back, full stack, QA, UI/UX, seguridad, @sinergia-flujo en etapas de código).",
     "rama_base": "develop",
     "pasos": [
       "1. Pararse en `develop` y actualizarla (`git checkout develop` + `git pull`) antes de crear cualquier rama.",

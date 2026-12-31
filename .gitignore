@@ -11,3 +11,5 @@ redmine/config-agentes.md
 /agentes/
 /temp/*
 !/temp/.gitkeep
+/customizaciones/*
+!/customizaciones/README.md

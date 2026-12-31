@@ -1,6 +1,6 @@
 from pathlib import Path
 #!/usr/bin/env python3
-"""Genera diagramas drawio HTML para los flujos de trabajo @manager y @flujo-hu.
+"""Genera diagramas drawio HTML para los flujos de trabajo @sinergia-manager y @sinergia-flujo.
 
 Lee los SKILL.md de cada agente, extrae las fases/etapas del workflow y produce
 un archivo .drawio.html en el mismo formato que Diagrama_Synappta_Inmoviliaria.drawio.html.
@@ -586,8 +586,8 @@ def generate_html(xml, diagram_name):
 
 
 def main():
-    manager_skill = os.path.join(AGENTES, 'manager', 'SKILL.md')
-    flujo_skill = os.path.join(AGENTES, 'flujo-hu', 'SKILL.md')
+    manager_skill = os.path.join(AGENTES, 'sinergia-manager', 'SKILL.md')
+    flujo_skill = os.path.join(AGENTES, 'sinergia-flujo', 'SKILL.md')
 
     if not os.path.exists(manager_skill):
         print(f"✗ No se encontró {manager_skill}", file=sys.stderr)
@@ -604,7 +604,7 @@ def main():
 
 
     # Flujo-analista
-    flujo_analista_skill = os.path.join(AGENTES, 'flujo-analista', 'SKILL.md')
+    flujo_analista_skill = os.path.join(AGENTES, 'sinergia-flujo-analista', 'SKILL.md')
     if os.path.exists(flujo_analista_skill):
         flujo_analista_steps = parse_flujo_analista(flujo_analista_skill)
         print(f"Flujo-analista: {len(flujo_analista_steps)} pasos")
@@ -613,7 +613,7 @@ def main():
         sys.exit(1)
 
     # QA-integral
-    qa_integral_skill = os.path.join(AGENTES, 'qa-integral', 'SKILL.md')
+    qa_integral_skill = os.path.join(AGENTES, 'sinergia-qa-integral', 'SKILL.md')
     if os.path.exists(qa_integral_skill):
         qa_integral_steps = parse_qa_integral(qa_integral_skill)
         print(f"QA-integral: {len(qa_integral_steps)} pasos")

@@ -77,6 +77,26 @@
       ]
     },
     {
+      "id": "sinergiaerp-backend-seed-qa",
+      "nombre": "Seeders Sinergia (QA)",
+      "url": "https://git-codecommit.us-east-2.amazonaws.com/v1/repos/sinergiaerp-backend-seed-qa",
+      "tipo": "soporte",
+      "ecosistema": "Ale ERP",
+      "stack": "Datos semilla (seeders) de Sinergia; proyecto de QA",
+      "descripcion": "Proyecto con los seeders (datos semilla) de Sinergia para QA. Los seeders de Sinergia viven aquí; las migraciones del esquema public están en `aleerp-backend-international` y las del esquema his en `his-ms-backend-liquibase`.",
+      "ruta": "backend/sinergiaerp-backend-seed-qa",
+      "relacion": {
+        "tipo": "soporte-de",
+        "ecosistema": "Ale ERP"
+      },
+      "contexto": null,
+      "alcance": [
+        "seeders",
+        "datos semilla",
+        "QA"
+      ]
+    },
+    {
       "id": "aleerp-backend-international",
       "nombre": "ERP Internacional (Backend)",
       "url": "https://git-codecommit.us-east-2.amazonaws.com/v1/repos/aleerp-backend-international",

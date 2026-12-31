@@ -1,6 +1,0 @@
-name: qa-plan
-trigger: "@qa-plan"
-level: 2
-role: "elaborar planes de pruebas"
-category: quality
-tags: ["qa", "plan", "calidad"]

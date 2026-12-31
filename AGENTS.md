@@ -26,6 +26,7 @@
 ├─ dist/                salida de build (ignorada por git)
 ├─ agentes/             zips por agente (salida de build)
 ├─ temp/                carpeta temporal: archivos generados que no se guardan en el repo (ignorada por git)
+├─ customizaciones/     ajustes del usuario (gitignoreado): .md/.ps1 que extensionan herramientas; cada agente los revisa
 ├─ README.md            uso, roles y flujos (para humanos)
 ├─ LEEME.md             qué hace cada agente (detallado)
 ├─ INSTALACION.md       instalación por arnés
@@ -38,48 +39,48 @@ Reglas de organización:
 - **Los contratos en `contratos/`** son la fuente de verdad (repositorios, mapa, códigos, esquemas). Para ampliar el mapa, edita el JSON y corre `npm run build`.
 - **Los diagramas en `docs/diagramas/`** se generan desde los `SKILL.md`: si modificas un flujo, regenera (`npm run diagramas`). El CI verifica que no haya drift.
 - **Las credenciales solo van en `redmine/.env`** (gitignored). Nunca en el chat, nunca en el repo.
-- **`temp/` es la carpeta temporal**: todo archivo generado transitorio (capturas, intermedios, salidas desechables) se escribe ahí; nunca en la raíz ni en el repo. Está gitignoreada (solo `.gitkeep` se conserva). Excepción: los reportes de `@qa-integral` son entregables y van a la carpeta que elija el usuario (por defecto, su escritorio).
+- **`temp/` es la carpeta temporal**: todo archivo generado transitorio (capturas, intermedios, salidas desechables) se escribe ahí; nunca en la raíz ni en el repo. Está gitignoreada (solo `.gitkeep` se conserva). Excepción: los reportes de `@sinergia-qa-integral` son entregables y van a la carpeta que elija el usuario (por defecto, su escritorio).
 - `dist/contexto/AGENTS.md` es la **copia portable** que `build.py` genera para los repos objetivo (jerarquía + repos); este `AGENTS.md` de la raíz es la **gobernanza del SDK**.
 
 ## 3. Agentes y jerarquía
 
 | Nivel | Agente | Trigger | Responsabilidad |
 |---|---|---|---|
-| 0 | manager | `@manager` | Mapea y valida la épica; bloqueantes, listas, campos nuevos; coordina al equipo |
-| 1 | lider | `@lider` | Pone a trabajar al equipo en una HU en orden |
-| 2 | equipo | `@dev` `@qa` `@uiux` `@sec` | Roles sueltos que siguen las reglas del equipo |
-| null | analista-hu | `@hu` | Lee y documenta la HU; propone tareas en el Excel |
-| null | flujo-hu | `@flujo` | Lleva la HU de Figma a código en 8 etapas con aprobaciones |
-| null | flujo-analista | `@flujo-analista` | Orquesta el equipo de análisis + QA en 3 fases (paralelo a @manager y @flujo) |
-| null | qa-integral | `@qa-integral` | Última muralla antes de producción: cobertura 100%, evidencia, visto bueno de deploy |
-| null | auditor | `@auditor` | Revisa que lo hecho no se desvíe de la HU, el plan o las convenciones |
-| null | registro | `@registro` | Anota tiempos en el Excel; prepara el envío a Redmine |
+| 0 | manager | `@sinergia-manager` | Mapea y valida la épica; bloqueantes, listas, campos nuevos; coordina al equipo |
+| 1 | lider | `@sinergia-lider` | Pone a trabajar al equipo en una HU en orden |
+| 2 | equipo | `@sinergia-dev` `@sinergia-qa` `@sinergia-uiux` `@sinergia-sec` | Roles sueltos que siguen las reglas del equipo |
+| null | analista-hu | `@sinergia-hu` | Lee y documenta la HU; propone tareas en el Excel |
+| null | flujo-hu | `@sinergia-flujo` | Lleva la HU de Figma a código en 8 etapas con aprobaciones |
+| null | flujo-analista | `@sinergia-flujo-analista` | Orquesta el equipo de análisis + QA en 3 fases (paralelo a @sinergia-manager y @sinergia-flujo) |
+| null | qa-integral | `@sinergia-qa-integral` | Última muralla antes de producción: cobertura 100%, evidencia, visto bueno de deploy |
+| null | auditor | `@sinergia-auditor` | Revisa que lo hecho no se desvíe de la HU, el plan o las convenciones |
+| null | registro | `@sinergia-registro` | Anota tiempos en el Excel; prepara el envío a Redmine |
 | — | preanalisis, rfp, diseno, diagrama, dbml, qa-plan, qa-auto | sus `@` | Agentes utilitarios del equipo de análisis y QA |
 
-Orden de coordinación: **@manager** (épica) → **@lider** (HU) → **equipo** (`@dev`/`@qa`/`@uiux`/`@sec`). Los transversales (`@hu`, `@flujo`, `@auditor`, `@registro`, `@flujo-analista`, `@qa-integral`) apoyan según la tarea.
+Orden de coordinación: **@sinergia-manager** (épica) → **@sinergia-lider** (HU) → **equipo** (`@sinergia-dev`/`@sinergia-qa`/`@sinergia-uiux`/`@sinergia-sec`). Los transversales (`@sinergia-hu`, `@sinergia-flujo`, `@sinergia-auditor`, `@sinergia-registro`, `@sinergia-flujo-analista`, `@sinergia-qa-integral`) apoyan según la tarea.
 
 ## 4. Reglas de los flujos
 
-### @manager (épica)
+### @sinergia-manager (épica)
 1. Lee la épica y sus HU en Redmine (`leer-hu`); los campos **Ámbito de aplicación** y **Tipo de historia** vienen del `.json` de Redmine.
 2. Valida cada HU: criterios numerados, alcance, campos nuevos, listas (`prv_listas_*` en BD de solo lectura) y bloqueantes.
 3. Construye la tabla de bloqueantes (🔴 bloquea / 🟡 riesgo / 🟢 sin bloqueantes) antes de mapear.
 4. No supongas nombres de métodos, ubicación de la HU (front/back) ni diseño de endpoints: **pregunta al desarrollador**.
 5. Coordina con aprobación: el desarrollador decide el orden y qué agente continúa.
 
-### @flujo-hu (HU de Figma a código)
+### @sinergia-flujo (HU de Figma a código)
 1. 8 etapas (0–8); las etapas 5, 6 y 7 tienen **aprobaciones explícitas** (🔒): el agente se detiene y espera al humano.
 2. La etapa 0 pregunta el alcance (frontend/backend/fullstack).
 3. La etapa 3b analiza tablas/columnas/FK en solo lectura (`prv_listas_*` + `information_schema`/`pg_catalog`).
 4. La etapa 5 genera el contrato API `API-<HU>-*.md` en el repo del backend; el front solo lo consume (si no existe → bloqueante "Contrato de API pendiente").
 5. Antes de tocar código: `git checkout develop` + `git pull` y rama nueva desde `develop` con prefijo de la épica `<id-epica>/<slug>`; **nunca commitear directo en `develop`**.
 
-### @flujo-analista (equipo de análisis + QA)
-1. 3 fases: análisis (`@preanalisis`, `@rfp`, `@diseno`, `@diagrama`, `@dbml`), calidad (`@qa-plan`, `@qa-auto`), desarrollo (`@flujo-hu`, `@auditor`).
+### @sinergia-flujo-analista (equipo de análisis + QA)
+1. 3 fases: análisis (`@sinergia-preanalisis`, `@sinergia-rfp`, `@sinergia-diseno`, `@sinergia-diagrama`, `@sinergia-dbml`), calidad (`@sinergia-qa-plan`, `@sinergia-qa-auto`), desarrollo (`@sinergia-flujo`, `@sinergia-auditor`).
 2. Cada fase tiene **aprobación humana** (líder de análisis, PO, líder de QA): ninguna fase avanza sin aprobación.
-3. Corre en paralelo a @manager y @flujo-hu; coordina retroalimentación antes de avanzar.
+3. Corre en paralelo a @sinergia-manager y @sinergia-flujo; coordina retroalimentación antes de avanzar.
 
-### @qa-integral (última muralla antes de producción)
+### @sinergia-qa-integral (última muralla antes de producción)
 1. **Responsabilidad: visto bueno o bloqueo del deploy a producción.** Ninguna HU ni épica sale a producción sin pasar por aquí. No hay tercera opción.
 2. Cobertura no negociable: **cada input/campo/validación/botón/mensaje → al menos una feature E2E**; **cada línea de la HU** (criterios/SDD) cubierta; **100% de cobertura por HU**; pruebas agrupadas por épica (`test:e2e:epic-<id>`) y luego por HU (`test:e2e:us-<id>`).
 3. Evidencia por HU en el formato establecido (plantilla `docs/plantillas/plantilla_casos_de_uso_y_prueba.xlsx`): hoja "Casos de pruebas" (`CP-NNN`, `PASO/FALLO`) y hoja "Evidencia" (capturas). Herramienta: `src/qa/llenar_evidencia.py`.
@@ -148,3 +149,10 @@ Todos los flujos deben reconocer y tener en cuenta el **Ámbito de aplicación**
 - No toques código fuera de la HU sin aprobación.
 - Cambios de BD se proponen en `DB-<HU>-*.md`; nunca se aplican.
 - Respuestas en español.
+
+## 11. Customizaciones del usuario
+
+- **`customizaciones/`** (raíz del kit): el usuario sube ahí sus ajustes/preferencias de skills, agentes y herramientas (`.md`, `.ps1`, scripts). Están **gitignoreados** (locales, no se suben al repo).
+- **Regla:** cada agente/herramienta debe revisar `customizaciones/` antes de actuar y aplicar los ajustes del usuario que correspondan a su tarea. Ejemplos: `@sinergia-registro` usa `customizaciones/metodologia-tiempos-redmine.md` para anotar tiempos; la herramienta Redmine puede usar `customizaciones/listar-commits.ps1`.
+- **Anti-invención:** si no existe un archivo de ajuste para la tarea, actúa con las reglas por defecto del kit; nunca inventes ajustes.
+- El `customizaciones/README.md` documenta la convención (sí se conserva en el repo); el resto de archivos de ajuste son locales (gitignoreados).

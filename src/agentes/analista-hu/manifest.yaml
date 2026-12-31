@@ -1,6 +1,0 @@
-name: analista-hu
-trigger: "@hu"
-level: null
-role: "analista de HU"
-category: analysis
-tags: ["sinergia", "redmine", "hu", "analisis"]
